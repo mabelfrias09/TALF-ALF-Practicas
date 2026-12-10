@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica 1. Primeros pasos con Flex | TALF-ALF</title>
+<style>
+:root{--navy:#18324b;--blue:#315d7c;--gold:#d7a84b;--ink:#263445;--muted:#64748b;--paper:#f5f7fa;--line:#e2e8f0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(125deg,#142b42,#315d7c);color:white;padding:38px 0;border-bottom:5px solid var(--gold)}
+.wrap{width:min(980px,calc(100% - 36px));margin:auto}.eyebrow{color:#f2d89e;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.15;margin:.25em 0}.subtitle{color:#e2eaf1;margin:0}
+nav{background:white;border-bottom:1px solid var(--line)}nav .wrap{padding:12px 0;display:flex;gap:18px;flex-wrap:wrap}nav a{color:var(--blue);text-decoration:none;font-weight:650;font-size:.92rem}
+main{padding:30px 0 65px}.download{display:inline-block;background:var(--navy);color:white;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:700;margin:5px 0 22px}
+section{background:white;border:1px solid var(--line);border-radius:13px;padding:24px;margin:18px 0;scroll-margin-top:16px}
+h2{color:var(--navy);font-size:1.45rem;margin:0 0 12px}h3{color:var(--blue);margin:22px 0 8px}p{margin:9px 0}li{margin:5px 0}
+pre{background:#102438;color:#edf4fa;padding:16px;border-radius:9px;overflow-x:auto;font: .92rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf2f7;padding:2px 5px;border-radius:4px}
+pre code{background:transparent;padding:0}.note{border-left:4px solid var(--gold);background:#fff8e9;padding:12px 15px;border-radius:5px;margin:14px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0}th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line)}th{background:#f1f5f9;color:var(--navy)}
+.toc{columns:2;max-width:700px}.toc a{color:#24577b}.muted{color:var(--muted)}footer{background:var(--navy);color:#dbe5ed;text-align:center;padding:20px}
+@media(max-width:600px){section{padding:18px}.toc{columns:1}table{font-size:.9rem}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="eyebrow">TALF-ALF · Análisis Léxico y Formal (ALF)</div><h1>Práctica 1. Primeros pasos con Flex</h1><p class="subtitle">Introducción al desarrollo de analizadores léxicos utilizando Flex.</p></div></header>
+<nav><div class="wrap"><a href="../../">← Inicio</a><a href="#objetivos">Objetivos</a><a href="#entorno">Entorno</a><a href="#flex">Flex</a><a href="#patrones">Patrones</a><a href="#actividades">Actividades</a></div></nav>
+<main class="wrap">
+<a class="download" href="Practica-1-Primeros-pasos-con-Flex.odt" download>↓ Descargar documento original (ODT)</a>
+<section><h2>Contenido de la práctica</h2><ol class="toc">
+<li><a href="#que-haremos">¿Qué vamos a hacer?</a></li><li><a href="#entorno">Preparar el entorno</a></li><li><a href="#flex">¿Cómo funciona Flex?</a></li><li><a href="#primer-analizador">Crear nuestro primer analizador</a></li><li><a href="#estructura">Estructura de un fichero Flex</a></li><li><a href="#patrones">Aprender a escribir patrones</a></li><li><a href="#generar">Generar, compilar y ejecutar</a></li><li><a href="#actividades">Actividades para practicar</a></li><li><a href="#final">Para terminar la sesión</a></li></ol></section>
+
+<section id="que-haremos"><h2>1. ¿Qué vamos a hacer?</h2>
+<p>En esta práctica vamos a dar nuestros primeros pasos en el desarrollo de analizadores léxicos utilizando Flex.</p>
+<p>Un analizador léxico es un programa que lee un texto de entrada y reconoce los distintos elementos que lo forman. Por ejemplo, cuando analiza una expresión como:</p>
+<pre><code>resultado = numero + 25</code></pre>
+<p>puede identificar elementos como:</p><ul><li><code>resultado</code>: identificador.</li><li><code>=</code>: símbolo de asignación.</li><li><code>numero</code>: identificador.</li><li><code>+</code>: operador de suma.</li><li><code>25</code>: número entero.</li></ul>
+<p>En esta primera sesión construiremos un analizador sencillo que reconocerá palabras, números y símbolos. Después lo ampliaremos para reconocer otros elementos.</p>
+<h3 id="objetivos">Objetivos</h3><p>Al finalizar la sesión deberás ser capaz de:</p><ul><li>Comprender para qué sirve un analizador léxico.</li><li>Crear un fichero de especificación de Flex.</li><li>Definir patrones mediante expresiones regulares.</li><li>Asociar acciones a los patrones reconocidos.</li><li>Generar, compilar y ejecutar un analizador léxico.</li><li>Modificar las reglas y comprobar los resultados.</li></ul></section>
+
+<section id="entorno"><h2>2. Preparar el entorno de trabajo</h2><p>Vamos a trabajar utilizando Ubuntu y un terminal.</p>
+<h3>Paso 1. Comprobar las herramientas</h3><p>Abre un terminal y ejecuta:</p><pre><code>flex --version
+gcc --version</code></pre><p>Estos comandos muestran las versiones instaladas de Flex y GCC. Necesitamos ambas herramientas:</p><ul><li><strong>Flex:</strong> genera el código del analizador léxico a partir de nuestra especificación.</li><li><strong>GCC:</strong> compila el código C generado para obtener un programa ejecutable.</li></ul><p>Si los dos comandos muestran información sobre sus versiones, podemos continuar.</p>
+<h3>Paso 2. Crear un directorio de trabajo</h3><p>Vamos a crear un directorio para guardar los ficheros de esta práctica. Ejecuta:</p><pre><code>mkdir -p ~/Practicas_ALF
+cd ~/Practicas_ALF</code></pre><p>Comprueba dónde te encuentras:</p><pre><code>pwd</code></pre><p>A partir de ahora trabajaremos en este directorio.</p></section>
+
+<section id="flex"><h2>3. ¿Cómo funciona Flex?</h2><p>Flex es una herramienta que genera analizadores léxicos. Nosotros escribimos una descripción de los elementos que queremos reconocer y de las acciones que deben ejecutarse cuando aparezcan.</p><p>El proceso de trabajo tiene tres pasos:</p><ol><li>Escribimos la especificación del analizador en un fichero con extensión <code>.l</code>.</li><li>Ejecutamos Flex para generar un fichero de código C llamado <code>lex.yy.c</code>.</li><li>Utilizamos GCC para compilar ese código y obtener un programa ejecutable.</li></ol>
+<pre><code>ejemplo.l
+   |
+   | flex
+   v
+lex.yy.c
+   |
+   | gcc
+   v
+ejemplo
+   |
+   | ejecución
+   v
+Análisis del texto de entrada</code></pre>
+<p>Por tanto, Flex no ejecuta directamente nuestro analizador: genera el código C que después compilaremos.</p></section>
+
+<section id="primer-analizador"><h2>4. Crear nuestro primer analizador</h2><p>Vamos a crear un fichero llamado <code>ejemplo.l</code>, que contendrá las instrucciones de nuestro analizador léxico.</p>
+<h3>Paso 1. Crear el fichero</h3><pre><code>nano ejemplo.l</code></pre><p>Se abrirá el editor Nano. Si el fichero no existe, se creará cuando lo guardemos.</p>
+<h3>Paso 2. Escribir el código</h3><p>Escribe el siguiente contenido:</p>
+<pre><code>%{
+#include &lt;stdio.h&gt;
+%}
+
+%%
+
+[0-9]+          { printf("NUMERO: %s\\n", yytext); }
+[a-zA-Z]+       { printf("PALABRA: %s\\n", yytext); }
+[ \\t\\n]+        ;
+.               { printf("SIMBOLO: %s\\n", yytext); }
+
+%%
+
+int main() {
+    yylex();
+    return 0;
+}</code></pre>
+<h3>Paso 3. Guardar el fichero</h3><p>Para guardar el contenido en Nano:</p><ol><li>Pulsa <kbd>Ctrl</kbd> + <kbd>O</kbd>.</li><li>Pulsa <kbd>Enter</kbd> para confirmar el nombre del fichero.</li><li>Pulsa <kbd>Ctrl</kbd> + <kbd>X</kbd> para salir del editor.</li></ol><p>Ya tenemos creado nuestro primer fichero de Flex: <code>ejemplo.l</code>.</p><div class="note"><strong>Nota:</strong> puedes utilizar otro editor de texto si lo prefieres. Sin embargo, los ejemplos de esta guía mostrarán los pasos utilizando Nano.</div></section>
+
+<section id="estructura"><h2>5. Conocer la estructura de un fichero Flex</h2><p>Un fichero de Flex tiene tres secciones, separadas por dos líneas que contienen <code>%%</code>:</p>
+<pre><code>%{
+/* Primera sección: declaraciones */
+%}
+
+%%
+
+/* Segunda sección: reglas */
+
+%%
+
+/* Tercera sección: código C adicional */</code></pre>
+<h3>5.1. Primera sección: declaraciones</h3><p>En esta sección podemos incluir declaraciones y código C que necesitemos utilizar en nuestro analizador. En nuestro ejemplo tenemos:</p><pre><code>%{
+#include &lt;stdio.h&gt;
+%}</code></pre><p>Las marcas <code>%{</code> y <code>%}</code> indican a Flex que el contenido que aparece entre ellas debe copiarse directamente al código C generado. En este caso incluimos <code>stdio.h</code>, porque utilizamos la función <code>printf()</code> para mostrar información por pantalla.</p>
+<h3>5.2. Segunda sección: reglas</h3><p>Esta es la parte principal de nuestro analizador. Cada regla está formada por dos elementos:</p><ul><li>Un patrón, que describe qué texto queremos reconocer.</li><li>Una acción, que indica qué debe hacer el analizador cuando encuentra ese texto.</li></ul><p>La estructura general es:</p><pre><code>patron       { accion }</code></pre><p>Por ejemplo:</p><pre><code>[0-9]+       { printf("NUMERO: %s\\n", yytext); }</code></pre><p>Cuando el analizador encuentra una secuencia de uno o más dígitos, ejecuta la acción correspondiente. En nuestro fichero tenemos cuatro reglas:</p><pre><code>[0-9]+          { printf("NUMERO: %s\\n", yytext); }
+[a-zA-Z]+       { printf("PALABRA: %s\\n", yytext); }
+[ \\t\\n]+        ;
+.               { printf("SIMBOLO: %s\\n", yytext); }</code></pre><p>Más adelante estudiaremos con detalle cómo se construyen los patrones.</p>
+<h3>5.3. Tercera sección: código C adicional</h3><p>Después del segundo <code>%%</code> podemos escribir código C adicional. En nuestro ejemplo aparece:</p><pre><code>int main() {
+    yylex();
+    return 0;
+}</code></pre><p>La función <code>main()</code> es el punto de entrada del programa. La función <code>yylex()</code> es el analizador léxico generado por Flex. Al ejecutarla, comienza a leer la entrada y a buscar coincidencias con las reglas que hemos definido. En este ejemplo, <code>yylex()</code> continúa leyendo hasta alcanzar el final de la entrada.</p></section>
+
+<section id="patrones"><h2>6. Aprender a escribir patrones</h2><p>Los patrones de Flex se construyen mediante expresiones regulares. Una expresión regular permite describir un conjunto de cadenas de caracteres que queremos reconocer. Vamos a estudiar algunos elementos básicos que utilizaremos durante toda la asignatura.</p>
+<h3>6.1. Caracteres y conjuntos de caracteres</h3><p>Podemos indicar directamente un carácter:</p><pre><code>a</code></pre><p>Este patrón reconoce el carácter <code>a</code>. También podemos indicar un conjunto de caracteres entre corchetes:</p>
+<table><thead><tr><th>Patrón</th><th>Significado</th></tr></thead><tbody><tr><td><code>[abc]</code></td><td>Reconoce a, b o c.</td></tr><tr><td><code>[0-9]</code></td><td>Reconoce cualquier dígito del 0 al 9.</td></tr><tr><td><code>[a-z]</code></td><td>Reconoce cualquier letra minúscula de la a a la z.</td></tr><tr><td><code>[A-Z]</code></td><td>Reconoce cualquier letra mayúscula de la A a la Z.</td></tr><tr><td><code>[a-zA-Z]</code></td><td>Reconoce cualquier letra mayúscula o minúscula.</td></tr></tbody></table>
+<p>Por ejemplo, <code>[0-9]</code> reconoce un único dígito.</p>
+<h3>6.2. Cuantificadores</h3><p>Los cuantificadores permiten indicar cuántas veces puede repetirse un elemento.</p><table><thead><tr><th>Símbolo</th><th>Significado</th></tr></thead><tbody><tr><td><code>*</code></td><td>Cero o más repeticiones.</td></tr><tr><td><code>+</code></td><td>Una o más repeticiones.</td></tr><tr><td><code>?</code></td><td>Cero o una repetición.</td></tr></tbody></table>
+<p>Por ejemplo, <code>[0-9]+</code> reconoce uno o más dígitos consecutivos. Puede reconocer:</p><pre><code>7
+25
+1234</code></pre><p>En cambio, <code>[0-9]*</code> también permite reconocer una cadena vacía, porque admite cero repeticiones.</p>
+<h3>6.3. El punto</h3><p>El punto <code>.</code> representa cualquier carácter excepto el salto de línea. En nuestro primer analizador utilizamos esta regla para mostrar los símbolos que no habían sido reconocidos por las reglas anteriores.</p>
+<h3>6.4. Algunos caracteres especiales</h3><p>En las expresiones regulares hay caracteres que tienen un significado especial, como:</p><pre><code>. * + ? [ ] ( ) ^ $ | \\ /</code></pre><p>Cuando queremos reconocer alguno de ellos literalmente, debemos tener en cuenta su significado especial y, cuando corresponda, utilizar una barra invertida <code>\\</code> para escaparlo. Por ejemplo, para reconocer un punto literal podemos escribir:</p><pre><code>\\.</code></pre>
+<h3>6.5. Dos secuencias especiales</h3><p>En Flex también podemos utilizar:</p><ul><li><code>\\t</code>: tabulador.</li><li><code>\\n</code>: salto de línea.</li></ul><p>Por eso, en nuestro primer analizador aparece:</p><pre><code>[ \\t\\n]+        ;</code></pre><p>Esta regla reconoce una o más apariciones de espacios, tabuladores o saltos de línea y no realiza ninguna acción.</p>
+<h3>6.6. Comprobar lo aprendido</h3><p><strong>Actividad 1.</strong> Indica qué reconoce cada uno de estos patrones:</p><pre><code>[0-9]+
+[a-z]+
+[A-Z][a-z]*
+[0-9]*</code></pre>
+<p><strong>Actividad 2.</strong> Escribe un patrón que permita reconocer:</p><ol><li>Una única letra mayúscula.</li><li>Una secuencia de una o más letras minúsculas.</li><li>Una secuencia de uno o más dígitos.</li><li>Una letra seguida de cero o más dígitos.</li></ol>
+<p><strong>Actividad 3.</strong> Explica con tus propias palabras la diferencia entre <code>[0-9]*</code> y <code>[0-9]+</code>.</p></section>
+
+<section id="generar"><h2>7. Generar, compilar y ejecutar nuestro analizador</h2><p>Ya conocemos la estructura de un fichero Flex y hemos aprendido a escribir algunos patrones. Ahora vamos a utilizar las herramientas instaladas para generar y ejecutar nuestro primer analizador léxico.</p>
+<h3>7.1. Generar el código C con Flex</h3><p>Comprueba que estás situado en el directorio de trabajo:</p><pre><code>cd ~/Practicas_ALF</code></pre><p>A continuación, ejecuta:</p><pre><code>flex ejemplo.l</code></pre><p>Si no aparecen errores, Flex habrá generado un fichero llamado <code>lex.yy.c</code>. Puedes comprobar que el fichero existe mediante:</p><pre><code>ls</code></pre><p>Deberías encontrar, entre otros, estos dos ficheros:</p><ul><li><code>ejemplo.l</code>: nuestra especificación de Flex.</li><li><code>lex.yy.c</code>: el código C generado automáticamente por Flex.</li></ul><div class="note"><strong>Importante:</strong> no debemos modificar manualmente <code>lex.yy.c</code>. Si cambiamos las reglas de <code>ejemplo.l</code>, volveremos a ejecutar Flex para generar una nueva versión.</div>
+<h3>7.2. Compilar el código generado</h3><p>Ahora vamos a utilizar GCC para convertir el código C en un programa ejecutable. Ejecuta:</p><pre><code>gcc lex.yy.c -o ejemplo -lfl</code></pre><p>Vamos a interpretar el comando:</p><ul><li><code>gcc</code>: ejecuta el compilador de C.</li><li><code>lex.yy.c</code>: indica el fichero que queremos compilar.</li><li><code>-o ejemplo</code>: establece el nombre del programa ejecutable.</li><li><code>-lfl</code>: enlaza la biblioteca de Flex.</li></ul><p>Si la compilación termina correctamente, se habrá creado un ejecutable llamado <code>ejemplo</code>. Puedes comprobarlo con <code>ls</code>.</p>
+<h3>7.3. Ejecutar el analizador</h3><p>Para ejecutar el programa, escribe:</p><pre><code>./ejemplo</code></pre><p>El analizador comenzará a leer lo que escribamos en el terminal. Introduce esta entrada:</p><pre><code>hola 123 + mundo 456</code></pre><p>Deberías obtener:</p><pre><code>PALABRA: hola
+NUMERO: 123
+SIMBOLO: +
+PALABRA: mundo
+NUMERO: 456</code></pre><p>Para indicar que hemos terminado de introducir datos, pulsa <kbd>Ctrl</kbd> + <kbd>D</kbd>. El programa finalizará al alcanzar el final de la entrada.</p>
+<h3>7.4. Probar otras entradas</h3><p>Ejecuta de nuevo <code>./ejemplo</code>. Prueba estas entradas, una cada vez:</p><p><strong>Prueba 1</strong></p><pre><code>ALF 2025</code></pre><p><strong>Prueba 2</strong></p><pre><code>hola_mundo 123</code></pre><p><strong>Prueba 3</strong></p><pre><code>abc123 456def</code></pre><p><strong>Prueba 4</strong></p><pre><code>(25 + 30) * 2</code></pre><p>Observa los resultados. Responde a estas preguntas:</p><ol><li>¿Qué ocurre con las letras mayúsculas?</li><li>¿Qué ocurre con el carácter <code>_</code>?</li><li>¿Por qué <code>abc123</code> se reconoce como una palabra seguida de un número?</li><li>¿Qué regla reconoce los paréntesis y los operadores?</li></ol>
+<h3>7.5. Modificar el analizador y volver a generarlo</h3><p>Ahora vamos a realizar una pequeña modificación. Abre de nuevo el fichero:</p><pre><code>nano ejemplo.l</code></pre><p>Queremos que el signo <code>+</code> se reconozca específicamente como un operador de suma. Añade la siguiente regla antes de la regla general del punto:</p><pre><code>"+"              { printf("SUMA: %s\\n", yytext); }</code></pre><p>La sección de reglas deberá quedar así:</p><pre><code>[0-9]+           { printf("NUMERO: %s\\n", yytext); }
+[a-zA-Z]+        { printf("PALABRA: %s\\n", yytext); }
+[ \\t\\n]+         ;
+"+"              { printf("SUMA: %s\\n", yytext); }
+.                { printf("SIMBOLO: %s\\n", yytext); }</code></pre><p>Guarda los cambios y sal de Nano. Cuando modificamos <code>ejemplo.l</code>, el ejecutable que ya teníamos no cambia automáticamente. Tenemos que volver a generar el código C y compilarlo. Ejecuta de nuevo:</p><pre><code>flex ejemplo.l
+gcc lex.yy.c -o ejemplo -lfl</code></pre><p>Ahora ejecuta <code>./ejemplo</code> e introduce:</p><pre><code>hola + mundo</code></pre><p>El resultado esperado es:</p><pre><code>PALABRA: hola
+SUMA: +
+PALABRA: mundo</code></pre><p>Hemos conseguido que el analizador distinga el operador de suma del resto de símbolos.</p>
+<h3>7.6. ¿Qué ocurre cuando varias reglas pueden reconocer una entrada?</h3><p>Flex utiliza dos criterios importantes para seleccionar una regla:</p><ol><li>Selecciona la regla que reconoce la secuencia de caracteres más larga.</li><li>Si varias reglas reconocen una secuencia de la misma longitud, selecciona la que aparece primero en el fichero.</li></ol><p>Este comportamiento será especialmente importante cuando implementemos analizadores léxicos con palabras reservadas e identificadores. Por ejemplo, si añadimos una regla para reconocer <code>if</code> y otra para reconocer identificadores, ambas podrían reconocer el texto <code>if</code>. En ese caso, si las coincidencias tienen la misma longitud, prevalecerá la regla que aparezca primero.</p></section>
+
+<section id="actividades"><h2>8. Actividades para practicar</h2><p>Ahora que ya sabes generar, compilar y ejecutar un analizador, vamos a realizar algunas modificaciones por tu cuenta.</p>
+<h3>Actividad 1. Reconocer el operador de resta</h3><p>Añade una regla para que el símbolo <code>-</code> se muestre como:</p><pre><code>RESTA: -</code></pre><p>Vuelve a generar el código, compilar y ejecutar el analizador. Comprueba que funciona con:</p><pre><code>25 - 10</code></pre>
+<h3>Actividad 2. Reconocer los paréntesis</h3><p>Añade dos reglas para distinguir:</p><pre><code>PARENTESIS_ABRE: (
+PARENTESIS_CIERRA: )</code></pre><p>Prueba con:</p><pre><code>(25 + 10) - 5</code></pre>
+<h3>Actividad 3. Reconocer identificadores</h3><p>Queremos reconocer identificadores formados por una letra seguida de cero o más letras o dígitos. Por ejemplo:</p><pre><code>variable
+dato1
+numero25</code></pre><p>Define una regla que reconozca estos identificadores y muestre, por ejemplo:</p><pre><code>IDENTIFICADOR: variable</code></pre><p>Puedes utilizar este patrón:</p><pre><code>[a-zA-Z][a-zA-Z0-9]*</code></pre><div class="note"><strong>Importante:</strong> para realizar esta actividad, sustituye la regla que reconocía PALABRA por la nueva regla de identificadores. No mantengas ambas reglas.</div><p>Guarda los cambios, genera de nuevo el código y compila el analizador. Comprueba qué sucede con:</p><pre><code>dato1 25 numero25</code></pre><p>Observa también qué ocurre con una palabra formada únicamente por letras. ¿Se reconoce como identificador?</p>
+<h3>Actividad 4. Comprobar el funcionamiento conjunto</h3><p>Cuando hayas terminado, prueba con esta entrada:</p><pre><code>resultado = (dato1 + 25) * 3</code></pre><p>El analizador deberá distinguir los elementos que hayas definido mediante reglas específicas y mostrar los restantes como símbolos. No es necesario comprobar si la expresión es sintácticamente correcta. Por ahora solo queremos reconocer sus componentes.</p></section>
+
+<section id="final"><h2>9. Para terminar la sesión</h2><p>Antes de cerrar la práctica, comprueba que puedes realizar sin ayuda las siguientes operaciones:</p><ul><li>Crear un fichero <code>.l</code> utilizando Nano.</li><li>Ejecutar Flex sobre ese fichero.</li><li>Compilar el código C generado con GCC.</li><li>Ejecutar el programa.</li><li>Modificar una regla y volver a generar el analizador.</li></ul>
+<h3>Preguntas de repaso</h3><ol><li>¿Para qué sirve Flex?</li><li>¿Qué información se escribe en cada una de las tres partes de un fichero <code>.l</code>?</li><li>¿Qué representa <code>yytext</code>?</li><li>¿Qué ocurre cuando Flex encuentra un texto que coincide con una regla?</li><li>¿Qué fichero genera Flex?</li><li>¿Para qué utilizamos GCC?</li><li>¿Qué diferencia hay entre reconocer un número y reconocer un identificador?</li><li>¿Cómo decide Flex qué regla aplicar cuando varias pueden reconocer el mismo texto?</li></ol>
+<h3>Idea fundamental</h3><p>Flex permite describir patrones y asociarles acciones. A partir de esa descripción genera un analizador léxico que reconoce los elementos de una entrada.</p><p>El proceso de trabajo que debemos recordar es:</p><pre><code>Editar el fichero .l
+        |
+        v
+   flex ejemplo.l
+        |
+        v
+      lex.yy.c
+        |
+        v
+gcc lex.yy.c -o ejemplo -lfl
+        |
+        v
+      ./ejemplo</code></pre></section>
+<p class="muted">Material de la Práctica 1. El documento original está disponible para su descarga al inicio de esta página.</p>
+</main><footer>TALF-ALF · Clases prácticas</footer></body></html>
