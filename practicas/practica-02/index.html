@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Práctica 2 de Análisis Léxico y Formal: ampliación de un analizador léxico con Flex.">
+<title>Práctica 2. Ampliando nuestro analizador léxico con Flex | TALF-ALF</title>
+<style>
+:root{--navy:#18324b;--blue:#315d7c;--gold:#d7a84b;--ink:#263445;--muted:#64748b;--paper:#f5f7fa;--line:#e2e8f0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(125deg,#142b42,#315d7c);color:white;padding:38px 0;border-bottom:5px solid var(--gold)}
+.wrap{width:min(980px,calc(100% - 36px));margin:auto}.eyebrow{color:#f2d89e;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.15;margin:.25em 0}.subtitle{color:#e2eaf1;margin:0}
+nav{background:white;border-bottom:1px solid var(--line)}nav .wrap{padding:12px 0;display:flex;gap:18px;flex-wrap:wrap}nav a{color:var(--blue);text-decoration:none;font-weight:650;font-size:.92rem}
+main{padding:30px 0 65px}.download{display:inline-block;background:var(--navy);color:white;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:700;margin:5px 0 22px}
+section{background:white;border:1px solid var(--line);border-radius:13px;padding:24px;margin:18px 0;scroll-margin-top:16px}
+h2{color:var(--navy);font-size:1.45rem;margin:0 0 12px}h3{color:var(--blue);margin:22px 0 8px}p{margin:9px 0}li{margin:5px 0}
+pre{background:#102438;color:#edf4fa;padding:16px;border-radius:9px;overflow-x:auto;font:.92rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf2f7;padding:2px 5px;border-radius:4px}pre code{background:transparent;padding:0}
+.note{border-left:4px solid var(--gold);background:#fff8e9;padding:12px 15px;border-radius:5px;margin:14px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0}th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line)}th{background:#f1f5f9;color:var(--navy)}
+.toc{columns:2;max-width:760px}.toc a{color:#24577b}.muted{color:var(--muted)}footer{background:var(--navy);color:#dbe5ed;text-align:center;padding:20px}
+@media(max-width:600px){section{padding:18px}.toc{columns:1}table{font-size:.9rem}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="eyebrow">TALF-ALF · Análisis Léxico y Formal (ALF)</div><h1>Práctica 2. Ampliando nuestro analizador léxico con Flex</h1><p class="subtitle">Duración aproximada: 2 horas · Continuación del analizador construido en la primera sesión.</p></div></header>
+<nav><div class="wrap"><a href="../../">← Inicio</a><a href="#objetivos">Objetivos</a><a href="#reservadas">Identificadores</a><a href="#tokens">Códigos de token</a><a href="#comentarios">Comentarios</a><a href="#pruebas">Pruebas</a></div></nav>
+<main class="wrap">
+<a class="download" href="Practica-2-Ampliando-nuestro-analizador-lexico-con-Flex.odt" download>↓ Descargar documento original (ODT)</a>
+<section><h2>Contenido de la práctica</h2><ol class="toc">
+<li><a href="#objetivos">Objetivos de la sesión</a></li><li><a href="#entorno">Preparar el entorno</a></li><li><a href="#reservadas">Palabras reservadas e identificadores</a></li><li><a href="#numeros">Constantes numéricas</a></li><li><a href="#operadores">Operadores</a></li><li><a href="#tokens">De imprimir a devolver tokens</a></li><li><a href="#comentarios">Ignorar comentarios</a></li><li><a href="#errores">Caracteres no reconocidos</a></li><li><a href="#integrar">Integrar y probar el analizador</a></li><li><a href="#pensar">Para pensar</a></li><li><a href="#reto">Reto final</a></li></ol></section>
+
+<section id="objetivos"><h2>1. Objetivos de la sesión</h2><p>Al terminar esta práctica deberías saber:</p><ul><li>Reconocer palabras reservadas e identificadores.</li><li>Distinguir números enteros y reales sencillos.</li><li>Reconocer operadores de uno o varios caracteres.</li><li>Diferenciar entre imprimir un token y devolverlo mediante <code>return</code>.</li><li>Utilizar códigos de token y comprender cómo se llama repetidamente a <code>yylex()</code>.</li><li>Ignorar comentarios.</li><li>Detectar caracteres que no pertenecen al lenguaje.</li><li>Comprender cómo decide Flex qué regla aplicar.</li></ul><p>Partiremos del analizador que construimos en la primera sesión.</p></section>
+
+<section id="entorno"><h2>2. Preparar el entorno</h2><p>Abre una terminal de Ubuntu y entra en el directorio de trabajo:</p><pre><code>cd ~/Practicas_ALF</code></pre><p>Comprueba que tienes el fichero de la sesión anterior:</p><pre><code>ls</code></pre><p>Abre el fichero con Nano:</p><pre><code>nano ejemplo.l</code></pre><p>Antes de modificarlo, recuerda el proceso de trabajo:</p><pre><code>flex ejemplo.l
+gcc lex.yy.c -o ejemplo -lfl
+./ejemplo</code></pre><div class="note"><strong>Importante:</strong> cada vez que modifiques el fichero <code>.l</code>, tendrás que volver a ejecutar los dos primeros comandos para generar y compilar el analizador actualizado.</div></section>
+
+<section id="reservadas"><h2>3. Palabras reservadas e identificadores</h2><p>En un lenguaje de programación, algunas palabras tienen un significado especial. Por ejemplo, <code>si</code>, <code>sino</code> o <code>mientras</code> pueden ser palabras reservadas.</p><p>En cambio, nombres como <code>contador</code>, <code>resultado</code> o <code>dato1</code> son identificadores.</p><p>Vamos a modificar nuestro analizador para reconocer algunas palabras reservadas.</p>
+<h3>3.1. Añadir reglas para palabras reservadas</h3><p>Busca la regla que reconoce identificadores y sustitúyela por estas reglas:</p><pre><code>"si"             { printf("SI\n"); }
+"sino"           { printf("SINO\n"); }
+"mientras"       { printf("MIENTRAS\n"); }
+"entero"         { printf("TIPO_ENTERO\n"); }
+
+[a-zA-Z][a-zA-Z0-9]* {
+    printf("IDENTIFICADOR: %s\n", yytext);
+}</code></pre><div class="note"><strong>Importante:</strong> las reglas de las palabras reservadas deben aparecer antes que la regla general de identificadores. Cuando dos reglas reconocen una cadena de la misma longitud, Flex elige la que aparece primero. Además, Flex aplica primero la regla que reconoce la cadena más larga. Por eso, <code>si</code> se reconoce como palabra reservada, pero <code>silla</code> se reconoce como identificador.</div>
+<h3>3.2. Compilar y probar</h3><p>Guarda el fichero y ejecuta:</p><pre><code>flex ejemplo.l
+gcc lex.yy.c -o ejemplo -lfl
+./ejemplo</code></pre><p>Introduce:</p><pre><code>si contador sino silla mientras dato1</code></pre><p>Resultado esperado:</p><pre><code>SI
+IDENTIFICADOR: contador
+SINO
+IDENTIFICADOR: silla
+MIENTRAS
+IDENTIFICADOR: dato1</code></pre><p><strong>Comprueba:</strong> ¿qué ocurre si escribes <code>si1</code>? Debería reconocerse como un identificador, no como la palabra reservada <code>si</code>.</p></section>
+
+<section id="numeros"><h2>4. Reconocer constantes numéricas</h2><p>Hasta ahora reconocíamos números mediante esta expresión:</p><pre><code>[0-9]+</code></pre><p>Esta expresión reconoce uno o más dígitos. Vamos a distinguir enteros y reales sencillos. Para este ejercicio consideraremos que los reales utilizan una coma como separador decimal.</p><p>Añade o modifica las reglas numéricas para que queden así:</p><pre><code>[0-9]+,[0-9]+ {
+    printf("REAL: %s\n", yytext);
+}
+
+[0-9]+ {
+    printf("ENTERO: %s\n", yytext);
+}</code></pre><p>La regla de los reales aparece antes que la de los enteros.</p><p>Prueba con:</p><pre><code>25 3,14 100 0,5</code></pre><p>Resultado esperado:</p><pre><code>ENTERO: 25
+REAL: 3,14
+ENTERO: 100
+REAL: 0,5</code></pre><p><strong>Prueba adicional:</strong> introduce <code>12,</code> y observa qué reconoce Flex. En esta versión simplificada no se reconoce como un único número real.</p></section>
+
+<section id="operadores"><h2>5. Reconocer operadores</h2><p>En la primera sesión añadimos algunos operadores. Ahora vamos a ampliar el conjunto. Añade estas reglas:</p><pre><code>":="      { printf("ASIGNACION\n"); }
+"+="      { printf("ASIG_SUMA\n"); }
+"-="      { printf("ASIG_RESTA\n"); }
+">="      { printf("MAYOR_IGUAL\n"); }
+"<="      { printf("MENOR_IGUAL\n"); }
+"+"       { printf("SUMA\n"); }
+"-"       { printf("RESTA\n"); }
+"*"       { printf("MULTIPLICACION\n"); }
+"/"       { printf("DIVISION\n"); }</code></pre><div class="note"><strong>Atención:</strong> los operadores de varios caracteres deben aparecer antes que los operadores de un solo carácter. Flex suele resolverlo mediante la regla de coincidencia más larga, pero mantener este orden facilita la lectura del analizador y evita errores cuando hay empates.</div><p>Prueba:</p><pre><code>x := 10
+x += 5
+y >= 20
+z <= 3</code></pre><p>Deberías obtener, entre otros, estos tokens:</p><pre><code>IDENTIFICADOR: x
+ASIGNACION
+ENTERO: 10
+IDENTIFICADOR: x
+ASIG_SUMA
+ENTERO: 5
+IDENTIFICADOR: y
+MAYOR_IGUAL
+ENTERO: 20
+IDENTIFICADOR: z
+MENOR_IGUAL
+ENTERO: 3</code></pre></section>
+
+<section id="tokens"><h2>6. De imprimir tokens a devolver tokens</h2><p><strong>Nota:</strong> un token es cada elemento que reconoce el analizador léxico (por ejemplo, una palabra reservada, un identificador, un número o un operador). Cada token tiene un tipo que lo identifica.</p><p>Hasta ahora, nuestro analizador reconocía los elementos del lenguaje y los mostraba por pantalla utilizando <code>printf()</code>.</p><p>Por ejemplo, para reconocer un número entero teníamos:</p><pre><code>[0-9]+ {
+    printf("ENTERO: %s\n", yytext);
+}</code></pre><p>Pero en la práctica evaluable de Pascual necesitaremos algo más: el analizador léxico tendrá que devolver un código que identifique cada token reconocido. Para ello utilizaremos la instrucción <code>return</code>.</p>
+<h3>6.1. ¿Qué diferencia hay entre printf() y return?</h3><p>Modifica la regla de los números enteros para que quede así:</p><pre><code>[0-9]+ {
+    printf("ENTERO: %s\n", yytext);
+    return CTC_ENTERO;
+}</code></pre><p>Ahora la acción realiza dos operaciones:</p><ol><li><code>printf()</code> muestra por pantalla el texto reconocido.</li><li><code>return CTC_ENTERO</code> devuelve un código que identifica el token como una constante entera.</li></ol><div class="note"><strong>Importante:</strong> cuando una regla ejecuta <code>return</code>, termina la llamada actual a <code>yylex()</code>. El programa que llamó a esta función recibe el código del token. Cuando vuelva a llamar a <code>yylex()</code>, el análisis continuará desde donde se había quedado.</div>
+<h3>6.2. Crear un fichero de cabecera con los códigos de token</h3><p>Para utilizar nombres como <code>CTC_ENTERO</code>, <code>CTC_REAL</code> o <code>IDENTIFICADOR</code>, necesitamos definirlos previamente. Vamos a crear un fichero de cabecera llamado <code>tokens.h</code>.</p><p>En la terminal, ejecuta:</p><pre><code>nano tokens.h</code></pre><p>Escribe las siguientes definiciones:</p><pre><code>#define SI 257
+#define SINO 258
+#define MIENTRAS 259
+#define TIPO_ENTERO 260
+#define IDENTIFICADOR 261
+#define CTC_ENTERO 262
+#define CTC_REAL 263
+#define ASIG 264
+#define ASIG_SUMA 265
+#define ASIG_RESTA 266
+#define MAYOR_IGUAL 267
+#define MENOR_IGUAL 268</code></pre><p>Guarda el fichero con <kbd>Ctrl</kbd> + <kbd>O</kbd>, pulsa <kbd>Enter</kbd> y sal con <kbd>Ctrl</kbd> + <kbd>X</kbd>.</p><div class="note">Estos números son códigos inventados para nuestro ejercicio. En la práctica evaluable utilizaremos los nombres y códigos oficiales definidos en <code>pascual.h</code>.</div>
+<h3>6.3. Incluir el fichero de cabecera en ejemplo.l</h3><p>Ahora tenemos que indicar a Flex que utilice las definiciones que acabamos de crear. Abre <code>ejemplo.l</code> y modifica su sección inicial para que quede así:</p><pre><code>%{
+#include &lt;stdio.h&gt;
+#include "tokens.h"
+%}</code></pre><p>La instrucción <code>#include "tokens.h"</code> permite utilizar los códigos definidos en nuestro fichero de cabecera.</p><div class="note"><strong>Importante:</strong> <code>tokens.h</code> y <code>ejemplo.l</code> deben estar en el mismo directorio para que esta inclusión funcione con la configuración que estamos utilizando.</div>
+<h3>6.4. Modificar las reglas para devolver códigos</h3><p>Ahora vamos a modificar las reglas que ya tenemos. Por ejemplo, las palabras reservadas quedarán así:</p><pre><code>"si" {
+    printf("SI\n");
+    return SI;
+}
+
+"sino" {
+    printf("SINO\n");
+    return SINO;
+}
+
+"mientras" {
+    printf("MIENTRAS\n");
+    return MIENTRAS;
+}
+
+"entero" {
+    printf("TIPO_ENTERO\n");
+    return TIPO_ENTERO;
+}</code></pre><p>Los números quedarán así:</p><pre><code>[0-9]+,[0-9]+ {
+    printf("REAL: %s\n", yytext);
+    return CTC_REAL;
+}
+
+[0-9]+ {
+    printf("ENTERO: %s\n", yytext);
+    return CTC_ENTERO;
+}</code></pre><p>Y los identificadores:</p><pre><code>[a-zA-Z][a-zA-Z0-9]* {
+    printf("IDENTIFICADOR: %s\n", yytext);
+    return IDENTIFICADOR;
+}</code></pre><p>Haz lo mismo con el resto de operadores de varios caracteres:</p><pre><code>":=" {
+    printf("ASIGNACION\n");
+    return ASIG;
+}
+
+"+=" {
+    printf("ASIG_SUMA\n");
+    return ASIG_SUMA;
+}
+
+"-=" {
+    printf("ASIG_RESTA\n");
+    return ASIG_RESTA;
+}
+
+">=" {
+    printf("MAYOR_IGUAL\n");
+    return MAYOR_IGUAL;
+}
+
+"<=" {
+    printf("MENOR_IGUAL\n");
+    return MENOR_IGUAL;
+}</code></pre><p><strong>¿Qué ocurre con los operadores de un solo carácter?</strong> Para ellos podemos devolver directamente su código ASCII, sin necesidad de definir una constante en <code>tokens.h</code>.</p><p>Por ejemplo:</p><pre><code>"+" {
+    printf("SUMA\n");
+    return '+';
+}
+
+"-" {
+    printf("RESTA\n");
+    return '-';
+}
+
+"*" {
+    printf("MULTIPLICACION\n");
+    return '*';
+}
+
+"/" {
+    printf("DIVISION\n");
+    return '/';
+}</code></pre><p>Por tanto, utilizaremos códigos definidos en <code>tokens.h</code> para los operadores de varios caracteres y códigos ASCII para los operadores de un solo carácter.</p>
+<h3>6.5. ¿Cómo llamamos repetidamente a yylex()?</h3><p>Ahora que nuestras reglas devuelven tokens, tenemos que modificar el programa principal. Hasta ahora llamábamos a <code>yylex()</code> una sola vez. Sin embargo, recuerda que cuando una regla ejecuta <code>return</code>, termina la llamada actual a esta función.</p><p>Por tanto, necesitamos que el programa principal vuelva a llamarla para continuar analizando la entrada. Al final de <code>ejemplo.l</code>, sustituye el <code>main()</code> anterior por este:</p><pre><code>int main() {
+    int token;
+
+    do {
+        token = yylex();
+    } while (token != 0);
+
+    return 0;
+}</code></pre><p>¿Qué está pasando?</p><ol><li><code>main()</code> llama a <code>yylex()</code>.</li><li>Flex reconoce un token y devuelve su código.</li><li><code>main()</code> recibe ese código en la variable <code>token</code>.</li><li>El bucle vuelve a llamar a <code>yylex()</code> para continuar el análisis.</li><li>Cuando se alcanza el final de la entrada, <code>yylex()</code> devuelve <code>0</code> y el bucle termina.</li></ol><div class="note"><strong>Importante:</strong> las reglas que no ejecutan <code>return</code>, como las que ignoran espacios o comentarios, permiten que Flex continúe buscando el siguiente token dentro de la misma llamada a <code>yylex()</code>. Lo mismo ocurre con la regla de errores: puede mostrar un mensaje y continuar sin devolver un token.</div>
+<h3>6.6. Compilar y probar</h3><p>Una vez modificados los ficheros, ejecuta:</p><pre><code>flex ejemplo.l
+gcc lex.yy.c -o ejemplo -lfl
+./ejemplo</code></pre><p>Prueba con esta entrada:</p><pre><code>si contador := 25
+
+contador += 3
+
+sino</code></pre><p>Comprueba que el analizador reconoce los elementos, muestra su texto y devuelve sus correspondientes códigos de token.</p><p><strong>Para recordar:</strong></p><ul><li><code>printf()</code> muestra información por pantalla.</li><li><code>return</code> devuelve un código de token y termina la llamada actual a <code>yylex()</code>.</li><li><code>tokens.h</code> contiene las definiciones de los códigos.</li><li><code>main()</code> vuelve a llamar a <code>yylex()</code> hasta que se alcanza el final de la entrada y se devuelve <code>0</code>.</li></ul><p>Esta forma de trabajar es la que necesitaremos para conectar nuestro analizador léxico con otros componentes, como el analizador sintáctico.</p></section>
+
+<section id="comentarios"><h2>7. Ignorar comentarios</h2><p>En Pascual existen dos tipos de comentarios:</p><ul><li>Los comentarios que empiezan por <code>##</code> y terminan al final de la línea.</li><li>Los comentarios que empiezan por <code>/#</code> y terminan con <code>#/</code>.</li></ul><p>Los comentarios no deben generar tokens.</p>
+<h3>7.1. Comentarios de una línea</h3><p>Añade esta regla antes de la regla general de símbolos:</p><pre><code>"##".*      ;</code></pre><p>Esta regla reconoce <code>##</code> y todo lo que aparece después hasta el final de la línea. La acción vacía indica que no queremos hacer nada con ese texto.</p><p>Prueba:</p><pre><code>x := 10 ## esto es un comentario
+y := 20</code></pre><p>El analizador debe reconocer las instrucciones, pero no mostrar el contenido del comentario.</p>
+<h3>7.2. Comentarios de varias líneas</h3><p>Para reconocer comentarios que ocupan varias líneas utilizaremos los estados de Flex. Los estados permiten que el analizador se comporte de forma diferente según la parte del texto que esté leyendo. En nuestro caso, tendremos dos estados:</p><ul><li><code>INITIAL</code>: estado normal, en el que Flex reconoce palabras, números, operadores, etc.</li><li><code>COMENTARIO</code>: estado en el que Flex ignora todo el contenido del comentario.</li></ul>
+<h3>1. Declarar el estado COMENTARIO</h3><p>Antes de utilizar un estado, debemos declararlo para que Flex sepa que existe. Añade la siguiente línea en la sección de declaraciones, justo después del bloque <code>%{ ... %}</code> y antes del primer <code>%%</code>:</p><pre><code>%x COMENTARIO</code></pre><p>Por tanto, el comienzo del archivo debe quedar así:</p><pre><code>%{
+#include &lt;stdio.h&gt;
+%}
+
+%x COMENTARIO
+
+%%</code></pre><div class="note"><strong>Importante:</strong> la declaración <code>%x COMENTARIO</code> debe estar antes del primer <code>%%</code>, no dentro de la sección de reglas.</div>
+<h3>2. Añadir las reglas para los comentarios</h3><p>Ahora añade estas reglas en la sección de reglas, es decir, entre los dos símbolos <code>%%</code>:</p><pre><code>"/#" {
+    BEGIN(COMENTARIO);
+}
+
+&lt;COMENTARIO&gt;"#/" {
+    BEGIN(INITIAL);
+}
+
+&lt;COMENTARIO&gt;\n        ;
+&lt;COMENTARIO&gt;.         ;</code></pre>
+<h3>3. ¿Qué está pasando?</h3><ul><li><code>"/#"</code>: detecta el marcador de inicio del comentario.</li><li><code>BEGIN(COMENTARIO)</code>: cambia al estado <code>COMENTARIO</code>. A partir de ese momento, Flex deja de aplicar las reglas del estado normal y utiliza las reglas del comentario.</li><li><code>&lt;COMENTARIO&gt;"#/"</code>: busca el marcador de cierre del comentario, pero únicamente cuando estamos dentro del estado <code>COMENTARIO</code>.</li><li><code>BEGIN(INITIAL)</code>: vuelve al estado normal para continuar analizando el código.</li><li><code>&lt;COMENTARIO&gt;\n ;</code>: consume e ignora los saltos de línea dentro del comentario.</li><li><code>&lt;COMENTARIO&gt;. ;</code>: consume e ignora cualquier otro carácter dentro del comentario.</li></ul><p>El punto y coma <code>;</code> indica que no se realiza ninguna acción adicional con el texto reconocido.</p>
+<h3>4. Probar el funcionamiento</h3><p>Prueba con esta entrada:</p><pre><code>x := 10
+
+/# este comentario
+
+     ocupa varias líneas
+
+     y no debe generar tokens
+
+#/
+
+y := 20</code></pre><p>El analizador debe reconocer las dos asignaciones y omitir todo el contenido del comentario.</p><div class="note"><strong>Nota:</strong> esta versión didáctica todavía no contempla todos los casos de comentarios mal formados ni los marcadores de comentario dentro de cadenas de texto. Esos casos requieren completar el tratamiento de las constantes de texto.</div></section>
+
+<section id="errores"><h2>8. Detectar caracteres no reconocidos</h2><p>En nuestro analizador tenemos una regla general parecida a esta:</p><pre><code>. {
+    printf("SIMBOLO: %s\n", yytext);
+}</code></pre><p>Esta regla reconoce cualquier carácter que no haya coincidido con una regla anterior, excepto el salto de línea. Vamos a cambiarla para mostrar un mensaje de error:</p><pre><code>. {
+    printf("ERROR LEXICO: caracter no reconocido '%s'\n", yytext);
+}</code></pre><p>Prueba a introducir:</p><pre><code>x := 10
+@
+y := 20</code></pre><p>El analizador debería mostrar un error para <code>@</code> y continuar reconociendo el resto de la entrada.</p></section>
+
+<section id="integrar"><h2>9. Integrar y probar el analizador</h2><p>Revisa que tu fichero contiene las reglas que hemos ido añadiendo:</p><ul><li>Palabras reservadas.</li><li>Identificadores.</li><li>Números enteros y reales.</li><li>Operadores.</li><li>Espacios en blanco.</li><li>Comentarios.</li><li>Caracteres no reconocidos.</li></ul><p>Recuerda que las reglas deben estar dentro de la sección comprendida entre los dos separadores <code>%%</code>.</p><p>Guarda el fichero, genera el código C y compila:</p><pre><code>flex ejemplo.l
+gcc lex.yy.c -o ejemplo -lfl</code></pre><p>Ejecuta:</p><pre><code>./ejemplo</code></pre><p>Prueba esta entrada:</p><pre><code>si contador := 25
+contador += 3,14
+## comentario de prueba
+mientras contador &gt;= 10
+/# comentario
+   de varias líneas
+#/
+resultado := contador * 2
+@</code></pre><p>Comprueba que:</p><ol><li>Las palabras reservadas se reconocen correctamente.</li><li>Los identificadores no se confunden con las palabras reservadas.</li><li>Los enteros y reales se distinguen.</li><li>Los operadores se reconocen como tokens.</li><li>Los comentarios no generan salida.</li><li>El carácter <code>@</code> produce un error léxico.</li><li>El analizador continúa después del error.</li></ol></section>
+
+<section id="pensar"><h2>10. Para pensar</h2><p>Antes de terminar, responde a estas preguntas:</p><ol><li>¿Qué criterio utiliza Flex cuando varias reglas pueden reconocer una misma entrada?</li><li>¿Por qué debemos tener cuidado con el orden de las reglas?</li><li>¿Qué diferencia hay entre una palabra reservada y un identificador?</li><li>¿Para qué sirven los estados de Flex?</li><li>¿Por qué un analizador léxico debe poder continuar después de encontrar un carácter no reconocido?</li></ol></section>
+
+<section id="reto"><h2>11. Reto final</h2><p>Añade una nueva palabra reservada, por ejemplo <code>retornar</code>, y haz que se reconozca como un token independiente.</p><p>Después, prueba estas entradas:</p><pre><code>retornar
+retornarValor
+valorRetornar</code></pre><p>Comprueba que únicamente la primera se reconoce como palabra reservada.</p><div class="note"><strong>Objetivo final:</strong> tener un analizador léxico más completo y comprender las herramientas necesarias para empezar a construir el analizador propio.</div></section>
+<p class="muted">Material de la Práctica 2. El documento original está disponible para su descarga al inicio de esta página.</p>
+</main><footer>TALF-ALF · Clases prácticas</footer></body></html>
