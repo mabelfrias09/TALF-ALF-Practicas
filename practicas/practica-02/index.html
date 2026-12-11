@@ -90,7 +90,7 @@ ENTERO: 3</code></pre></section>
 
 <section id="tokens"><h2>6. De imprimir tokens a devolver tokens</h2><p><strong>Nota:</strong> un token es cada elemento que reconoce el analizador léxico (por ejemplo, una palabra reservada, un identificador, un número o un operador). Cada token tiene un tipo que lo identifica.</p><p>Hasta ahora, nuestro analizador reconocía los elementos del lenguaje y los mostraba por pantalla utilizando <code>printf()</code>.</p><p>Por ejemplo, para reconocer un número entero teníamos:</p><pre><code>[0-9]+ {
     printf("ENTERO: %s\n", yytext);
-}</code></pre><p>Pero en la práctica evaluable de Pascual necesitaremos algo más: el analizador léxico tendrá que devolver un código que identifique cada token reconocido. Para ello utilizaremos la instrucción <code>return</code>.</p>
+}</code></pre><p>Pero en la práctica evaluable necesitarán algo más: el analizador léxico tendrá que devolver un código que identifique cada token reconocido. Para ello utilizaremos la instrucción <code>return</code>.</p>
 <h3>6.1. ¿Qué diferencia hay entre printf() y return?</h3><p>Modifica la regla de los números enteros para que quede así:</p><pre><code>[0-9]+ {
     printf("ENTERO: %s\n", yytext);
     return CTC_ENTERO;
@@ -106,7 +106,7 @@ ENTERO: 3</code></pre></section>
 #define ASIG_SUMA 265
 #define ASIG_RESTA 266
 #define MAYOR_IGUAL 267
-#define MENOR_IGUAL 268</code></pre><p>Guarda el fichero con <kbd>Ctrl</kbd> + <kbd>O</kbd>, pulsa <kbd>Enter</kbd> y sal con <kbd>Ctrl</kbd> + <kbd>X</kbd>.</p><div class="note">Estos números son códigos inventados para nuestro ejercicio. En la práctica evaluable utilizaremos los nombres y códigos oficiales definidos en <code>pascual.h</code>.</div>
+#define MENOR_IGUAL 268</code></pre><p>Guarda el fichero con <kbd>Ctrl</kbd> + <kbd>O</kbd>, pulsa <kbd>Enter</kbd> y sal con <kbd>Ctrl</kbd> + <kbd>X</kbd>.</p><div class="note">Estos números son códigos inventados para nuestro ejercicio.</div>
 <h3>6.3. Incluir el fichero de cabecera en ejemplo.l</h3><p>Ahora tenemos que indicar a Flex que utilice las definiciones que acabamos de crear. Abre <code>ejemplo.l</code> y modifica su sección inicial para que quede así:</p><pre><code>%{
 #include &lt;stdio.h&gt;
 #include "tokens.h"
@@ -199,7 +199,7 @@ contador += 3
 
 sino</code></pre><p>Comprueba que el analizador reconoce los elementos, muestra su texto y devuelve sus correspondientes códigos de token.</p><p><strong>Para recordar:</strong></p><ul><li><code>printf()</code> muestra información por pantalla.</li><li><code>return</code> devuelve un código de token y termina la llamada actual a <code>yylex()</code>.</li><li><code>tokens.h</code> contiene las definiciones de los códigos.</li><li><code>main()</code> vuelve a llamar a <code>yylex()</code> hasta que se alcanza el final de la entrada y se devuelve <code>0</code>.</li></ul><p>Esta forma de trabajar es la que necesitaremos para conectar nuestro analizador léxico con otros componentes, como el analizador sintáctico.</p></section>
 
-<section id="comentarios"><h2>7. Ignorar comentarios</h2><p>En Pascual existen dos tipos de comentarios:</p><ul><li>Los comentarios que empiezan por <code>##</code> y terminan al final de la línea.</li><li>Los comentarios que empiezan por <code>/#</code> y terminan con <code>#/</code>.</li></ul><p>Los comentarios no deben generar tokens.</p>
+<section id="comentarios"><h2>7. Ignorar comentarios</h2><p>Existen dos tipos de comentarios:</p><ul><li>Los comentarios que empiezan por <code>##</code> y terminan al final de la línea.</li><li>Los comentarios que empiezan por <code>/#</code> y terminan con <code>#/</code>.</li></ul><p>Los comentarios no deben generar tokens.</p>
 <h3>7.1. Comentarios de una línea</h3><p>Añade esta regla antes de la regla general de símbolos:</p><pre><code>"##".*      ;</code></pre><p>Esta regla reconoce <code>##</code> y todo lo que aparece después hasta el final de la línea. La acción vacía indica que no queremos hacer nada con ese texto.</p><p>Prueba:</p><pre><code>x := 10 ## esto es un comentario
 y := 20</code></pre><p>El analizador debe reconocer las instrucciones, pero no mostrar el contenido del comentario.</p>
 <h3>7.2. Comentarios de varias líneas</h3><p>Para reconocer comentarios que ocupan varias líneas utilizaremos los estados de Flex. Los estados permiten que el analizador se comporte de forma diferente según la parte del texto que esté leyendo. En nuestro caso, tendremos dos estados:</p><ul><li><code>INITIAL</code>: estado normal, en el que Flex reconoce palabras, números, operadores, etc.</li><li><code>COMENTARIO</code>: estado en el que Flex ignora todo el contenido del comentario.</li></ul>
