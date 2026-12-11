@@ -187,10 +187,14 @@ ENTERO: 3</code></pre></section>
 
     do {
         token = yylex();
+        if (token != 0) {
+            printf("Codigo devuelto: %d\\n", token);
+        }
     } while (token != 0);
 
     return 0;
-}</code></pre><p>¿Qué está pasando?</p><ol><li><code>main()</code> llama a <code>yylex()</code>.</li><li>Flex reconoce un token y devuelve su código.</li><li><code>main()</code> recibe ese código en la variable <code>token</code>.</li><li>El bucle vuelve a llamar a <code>yylex()</code> para continuar el análisis.</li><li>Cuando se alcanza el final de la entrada, <code>yylex()</code> devuelve <code>0</code> y el bucle termina.</li></ol><div class="note"><strong>Importante:</strong> las reglas que no ejecutan <code>return</code>, como las que ignoran espacios o comentarios, permiten que Flex continúe buscando el siguiente token dentro de la misma llamada a <code>yylex()</code>. Lo mismo ocurre con la regla de errores: puede mostrar un mensaje y continuar sin devolver un token.</div>
+}
+</code></pre><p>¿Qué está pasando?</p><ol><li><code>main()</code> llama a <code>yylex()</code>.</li><li>Flex reconoce un token y devuelve su código.</li><li><code>main()</code> recibe ese código en la variable <code>token</code>.</li><li>El bucle vuelve a llamar a <code>yylex()</code> para continuar el análisis.</li><li>Cuando se alcanza el final de la entrada, <code>yylex()</code> devuelve <code>0</code> y el bucle termina.</li></ol><div class="note"><strong>Importante:</strong> las reglas que no ejecutan <code>return</code>, como las que ignoran espacios o comentarios, permiten que Flex continúe buscando el siguiente token dentro de la misma llamada a <code>yylex()</code>. Lo mismo ocurre con la regla de errores: puede mostrar un mensaje y continuar sin devolver un token.</div>
 <h3>6.6. Compilar y probar</h3><p>Una vez modificados los ficheros, ejecuta:</p><pre><code>flex ejemplo.l
 gcc lex.yy.c -o ejemplo -lfl
 ./ejemplo</code></pre><p>Prueba con esta entrada:</p><pre><code>si contador := 25
@@ -204,12 +208,14 @@ sino</code></pre><p>Comprueba que el analizador reconoce los elementos, muestra 
 y := 20</code></pre><p>El analizador debe reconocer las instrucciones, pero no mostrar el contenido del comentario.</p>
 <h3>7.2. Comentarios de varias líneas</h3><p>Para reconocer comentarios que ocupan varias líneas utilizaremos los estados de Flex. Los estados permiten que el analizador se comporte de forma diferente según la parte del texto que esté leyendo. En nuestro caso, tendremos dos estados:</p><ul><li><code>INITIAL</code>: estado normal, en el que Flex reconoce palabras, números, operadores, etc.</li><li><code>COMENTARIO</code>: estado en el que Flex ignora todo el contenido del comentario.</li></ul>
 <h3>1. Declarar el estado COMENTARIO</h3><p>Antes de utilizar un estado, debemos declararlo para que Flex sepa que existe. Añade la siguiente línea en la sección de declaraciones, justo después del bloque <code>%{ ... %}</code> y antes del primer <code>%%</code>:</p><pre><code>%x COMENTARIO</code></pre><p>Por tanto, el comienzo del archivo debe quedar así:</p><pre><code>%{
-#include &lt;stdio.h&gt;
+#include <stdio.h>
+#include "tokens.h"
 %}
 
 %x COMENTARIO
 
-%%</code></pre><div class="note"><strong>Importante:</strong> la declaración <code>%x COMENTARIO</code> debe estar antes del primer <code>%%</code>, no dentro de la sección de reglas.</div>
+%%
+</code></pre><div class="note"><strong>Importante:</strong> la declaración <code>%x COMENTARIO</code> debe estar antes del primer <code>%%</code>, no dentro de la sección de reglas.</div>
 <h3>2. Añadir las reglas para los comentarios</h3><p>Ahora añade estas reglas en la sección de reglas, es decir, entre los dos símbolos <code>%%</code>:</p><pre><code>"/#" {
     BEGIN(COMENTARIO);
 }
