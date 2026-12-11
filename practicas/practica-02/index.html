@@ -236,7 +236,7 @@ y := 20</code></pre><p>El analizador debe reconocer las dos asignaciones y omiti
 <section id="errores"><h2>8. Detectar caracteres no reconocidos</h2><p>En nuestro analizador tenemos una regla general parecida a esta:</p><pre><code>. {
     printf("SIMBOLO: %s\n", yytext);
 }</code></pre><p>Esta regla reconoce cualquier carácter que no haya coincidido con una regla anterior, excepto el salto de línea. Vamos a cambiarla para mostrar un mensaje de error:</p><pre><code>. {
-    printf("ERROR LEXICO: caracter no reconocido '%s'\n", yytext);
+    printf("ERROR LEXICO: simbolo '%s' no permitido por este analizador\n", yytext);
 }</code></pre><p>Prueba a introducir:</p><pre><code>x := 10
 @
 y := 20</code></pre><p>El analizador debería mostrar un error para <code>@</code> y continuar reconociendo el resto de la entrada.</p></section>
