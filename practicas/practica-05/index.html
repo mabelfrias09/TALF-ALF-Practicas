@@ -1,1 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica 5 | Profundización en el análisis LR(k)</title>
+<meta name="description" content="Clase práctica 5. Profundización en el análisis LR(k).">
+<style>
+:root {
+    --plum: #514263;
+    --lavender: #89799D;
+    --rose: #D5A6A1;
+    --ink: #302C36;
+    --muted: #716B78;
+    --paper: #F5F1F5;
+    --line: #E5DDE7;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrap { width: min(1050px, calc(100% - 40px)); margin: auto; }
+.hero {
+    background: linear-gradient(125deg, #514263, #89799D);
+    color: white;
+    padding: 48px 0;
+    border-bottom: 5px solid var(--rose);
+}
+.eyebrow {
+    color: #F0D8D5;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    font-size: .8rem;
+    font-weight: 700;
+}
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin: .25em 0; }
+.hero p { max-width: 760px; color: #F1ECF3; }
+nav { background: white; border-bottom: 1px solid var(--line); }
+nav .wrap { display: flex; gap: 22px; flex-wrap: wrap; padding: 13px 0; }
+a { color: var(--plum); }
+nav a { text-decoration: none; font-weight: 650; }
+main { padding: 34px 0 56px; }
+h2, h3 { color: var(--plum); }
+h2 { margin-top: 1.7em; }
+h2:first-child { margin-top: 0; }
+.intro { max-width: 800px; color: #625B68; }
+.card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin: 18px 0;
+    box-shadow: 0 5px 18px #302C360b;
+}
+.downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.download {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 17px;
+}
+.download strong { display: block; color: var(--plum); margin-bottom: 5px; }
+.download a { font-weight: 700; }
+section { scroll-margin-top: 20px; }
+.content-section {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px 30px;
+    margin: 22px 0;
+    box-shadow: 0 5px 18px #302C360b;
+}
+.content-section h2:first-child { margin-top: 0; }
+.activity { margin: 22px 0; }
+.activity-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 18px 0;
+}
+.activity-card:first-of-type { margin-top: 12px; }
+.activity h3 { margin-bottom: 8px; }
+ul, ol { padding-left: 1.5rem; }
+.grammar {
+    background: #F1EBF3;
+    border-left: 4px solid var(--lavender);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 14px 0;
+}
+footer { background: var(--plum); color: #F1ECF3; text-align: center; padding: 20px; }
+@media (max-width: 600px) {
+    .wrap { width: min(100% - 28px, 1050px); }
+    .hero { padding: 38px 0; }
+    .card { padding: 17px; }
+    .content-section { padding: 20px 18px; }
+    .activity-card { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Clase práctica 5</div>
+    <h1>Profundización en el análisis LR(k)</h1>
+    <p>Material de la clase práctica y documentos disponibles para su consulta y descarga.</p>
+  </div>
+</header>
 
+<nav>
+  <div class="wrap">
+    <a href="#materiales">Materiales</a>
+    <a href="#objetivos">Objetivos</a>
+    <a href="#contenidos">Contenidos</a>
+    <a href="#actividades">Actividades</a>
+  </div>
+</nav>
+
+<main class="wrap">
+<section id="materiales" class="content-section">
+  <div class="downloads">
+    <div class="download">
+      <strong>Hoja de ejercicios (ODT)</strong>
+      <a href="materiales/Clase_practica_5_LRk_alumnado.odt" download>Descargar documento del alumnado</a>
+    </div>
+    <div class="download">
+      <strong>Solucionario (ODT)</strong>
+      <a href="materiales/Clase_practica_5_LRk_solucionario.odt" download>Descargar solucionario</a>
+    </div>
+  </div>
+</section>
+
+<section id="objetivos" class="content-section">
+  <h2>Objetivos</h2>
+  <p>Al terminar la sesión, podrás explicar para qué sirve la pila en un analizador LR(k), distinguir SALTO, REDUCCIÓN, ACEPTAR y ERROR, y seguir conceptualmente el reconocimiento de secuencias sencillas. No construiremos tablas LR ni autómatas.</p>
+</section>
+
+<section id="contenidos" class="content-section">
+  <h2>1. Recordatorio: el análisis LR(k)</h2>
+  <p>El analizador sintáctico recibe los tokens reconocidos por el analizador léxico y comprueba si respetan las producciones de la gramática. En LR(k), lee la entrada de izquierda a derecha y realiza un análisis ascendente: parte de los terminales y construye estructuras mayores. Sus decisiones dependen del contenido de la pila y de los siguientes k símbolos de entrada. En LR(1), consulta un símbolo de anticipación.</p>
+
+</section>
+
+<section class="content-section">
+  <h2>2. La pila del analizador</h2>
+  <p>La pila almacena los símbolos procesados y, en un analizador LR real, también información de estados. Para comprender la idea, en estas actividades representaremos solo los símbolos gramaticales y omitiremos los estados. La entrada contiene los tokens que todavía quedan por leer.</p>
+
+</section>
+
+<section class="content-section">
+  <h2>3. Las acciones principales</h2>
+  <div>
+    <h3>SALTO</h3>
+    <p>Consume el siguiente token de la entrada y lo introduce en la cima de la pila. La entrada pendiente avanza.</p>
+    <h3>REDUCCIÓN</h3>
+    <p>Cuando la cima de la pila contiene símbolos que coinciden con la parte derecha de una producción, el analizador puede sustituirlos por el no terminal de la parte izquierda. Ejemplo: Expresion → NUMERO permite sustituir NUMERO por Expresion.</p>
+    <h3>ACEPTAR y ERROR</h3>
+    <p>ACEPTAR indica que la secuencia completa ha sido reconocida. ERROR indica que la secuencia no puede continuar según la gramática y las decisiones del analizador.</p>
+  </div>
+</section>
+
+<section class="content-section">
+  <h2>4. Ejemplo guiado</h2>
+  <p>Gramática:</p>
+  <div class="grammar">
+    <p>Expresion → Expresion SUMA NUMERO</p>
+    <p>Expresion → NUMERO</p>
+  </div>
+  <p>Entrada: NUMERO SUMA NUMERO. El primer NUMERO puede reconocerse como Expresion mediante Expresion → NUMERO. Después se procesa SUMA y el segundo NUMERO. La producción Expresion → Expresion SUMA NUMERO permite reconocer la expresión completa. Cuando se ha reconocido toda la entrada, el analizador puede ACEPTAR.</p>
+  <p>Este recorrido es conceptual, no una traza completa de un LR(1) real. Un analizador LR también almacena estados y consulta las tablas ACCION e IR A; aquí no las construiremos.</p>
+</section>
+
+<section id="actividades" class="content-section">
+  <h2>5. Actividades</h2>
+
+  <div class="activity activity-card">
+    <h3>Actividad 1. ¿Qué acción corresponde?</h3>
+    <p>Indica si cada situación describe SALTO, REDUCCIÓN, ACEPTAR o ERROR:</p>
+    <ol>
+      <li>El analizador toma el siguiente token y lo coloca en la pila.</li>
+      <li>NUMERO se sustituye por Expresion usando Expresion → NUMERO.</li>
+      <li>Se ha reconocido toda la secuencia y es válida según la gramática.</li>
+      <li>Aparecen dos SUMA seguidos y ninguna producción permite esa estructura.</li>
+    </ol>
+  </div>
+
+  <div class="activity activity-card">
+    <h3>Actividad 2. Sigue el análisis</h3>
+    <p>Utiliza Expresion → Expresion SUMA NUMERO | NUMERO y la entrada NUMERO SUMA NUMERO SUMA NUMERO.</p>
+    <p>Responde:</p>
+    <ol>
+      <li>¿Cuántos tokens NUMERO aparecen?</li>
+      <li>¿Qué producción reconoce un número aislado como expresión?</li>
+      <li>¿Qué producción permite ampliar una expresión añadiendo SUMA NUMERO?</li>
+      <li>¿Puede la secuencia completa pertenecer al lenguaje? Justifica la respuesta.</li>
+    </ol>
+  </div>
+
+  <div class="activity activity-card">
+    <h3>Actividad 3. ¿Válida o inválida?</h3>
+    <p>Con la misma gramática, clasifica y justifica:</p>
+    <p>A) NUMERO; B) NUMERO SUMA NUMERO; C) NUMERO SUMA NUMERO SUMA NUMERO; D) NUMERO SUMA SUMA NUMERO; E) SUMA NUMERO.</p>
+  </div>
+
+  <div class="activity activity-card">
+    <h3>Actividad 4. Completa el proceso</h3>
+    <p>Para la entrada NUMERO SUMA NUMERO, completa:</p>
+    <ol>
+      <li>Al realizar un SALTO, el analizador coloca en la pila el token ______.</li>
+      <li>Con la producción ______, un NUMERO puede reconocerse como Expresion.</li>
+      <li>Después se procesa el token ______.</li>
+      <li>La producción ______ permite formar una expresión más grande.</li>
+      <li>Cuando toda la entrada se ha reconocido correctamente, la acción final es ______.</li>
+    </ol>
+  </div>
+</section>
+
+
+
+<p style="color: #716B78; margin-top: 30px;">Material de la Práctica 5. El documento original está disponible para su descarga al inicio de esta página.</p>
+
+</main>
+<footer>TALF-ALF · Clases prácticas</footer>
+</body>
+</html>
