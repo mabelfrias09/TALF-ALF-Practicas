@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica 3. Construcción de un analizador léxico con Flex | TALF-ALF</title>
+<style>
+:root{--plum:#514263;--lavender:#89799D;--rose:#D5A6A1;--ink:#302C36;--muted:#716A78;--paper:#F5F1F5;--line:#E5DFE8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(125deg,#514263,#89799D);color:white;padding:38px 0;border-bottom:5px solid var(--rose)}
+.wrap{width:min(980px,calc(100% - 36px));margin:auto}
+.eyebrow{color:#F2DFE0;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.15;margin:.25em 0}
+.subtitle{color:#F1EAF2;margin:0}
+nav{background:white;border-bottom:1px solid var(--line)}
+nav .wrap{padding:12px 0;display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:var(--plum);text-decoration:none;font-weight:650;font-size:.92rem}
+main{padding:30px 0 65px}
+.download{display:inline-block;background:var(--plum);color:white;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:700;margin:5px 0 22px}
+.notice{background:#F0EAF2;border-left:4px solid var(--rose);padding:12px 15px;border-radius:5px;margin:14px 0 20px}
+article.content{background:white;border:1px solid var(--line);border-radius:13px;padding:24px;margin:18px 0;overflow-wrap:anywhere}
+article.content h1,article.content h2{color:var(--plum);font-size:1.45rem;line-height:1.35;margin:25px 0 12px}
+article.content h1:first-child,article.content h2:first-child{margin-top:0}
+article.content h3{color:var(--lavender);font-size:1.12rem;margin:22px 0 8px}
+article.content p{margin:9px 0}
+article.content li{margin:5px 0}
+article.content pre{background:#302C36;color:#F5F1F5;padding:16px;border-radius:9px;overflow-x:auto;font:.92rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}
+article.content pre code{background:transparent;color:inherit;padding:0}
+article.content code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#F0EAF2;padding:2px 5px;border-radius:4px}
+article.content table{width:100%;border-collapse:collapse;margin:12px 0}
+article.content th,article.content td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+article.content th{background:#F0EAF2;color:var(--plum)}
+article.content hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+article.content kbd{background:#F0EAF2;border:1px solid var(--line);border-radius:4px;padding:2px 5px}
+footer{background:var(--plum);color:#F1EAF2;text-align:center;padding:20px}
+@media(max-width:600px){article.content{padding:18px}article.content table{font-size:.9rem;display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">TALF-ALF · Clases prácticas</div>
+<h1>Práctica 3. Construcción de un analizador léxico con Flex</h1>
+<p class="subtitle">Material complementario</p>
+</div></header>
+<nav><div class="wrap">
+<a href="../../">← Inicio</a>
+<a href="#contenido">Contenido de la práctica</a>
+<a href="#descarga">Documento original</a>
+</div></nav>
+<main class="wrap">
+<div class="notice"><strong>Material complementario</strong> Este ejercicio utiliza el lenguaje ficticio Luma y constituye un material de apoyo.</div>
+<a class="download" id="descarga" href="materiales/Practica-3-Construccion-de-un-analizador-lexico-con-Flex.odt" download>↓ Descargar documento original (ODT)</a>
+<article class="content" id="contenido">
+<h1 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Práctica 3. Construcción de un analizador léxico con Flex</h1>
+<p><strong>Duración:</strong> 2 horas</p>
+<p><strong>Objetivo:</strong> consolidar el uso de Flex construyendo
+un analizador léxico sencillo para un lenguaje inventado llamado
+<em>Luma</em>.</p>
+<p>En esta sesión no vamos a implementar ninguno de los lenguajes de
+las prácticas evaluables. Trabajaremos con un ejemplo independiente
+para aprender a combinar reglas, devolver tokens, leer ficheros y
+detectar errores léxicos.</p>
+<p>La idea es construir el analizador poco a poco. Después de cada
+apartado, compilaremos y probaremos los cambios antes de continuar.</p>
+<hr/>
+
+<h2 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+1. Preparar el entorno (10 minutos)</h2>
+<p>Abre una terminal y accede a tu directorio de prácticas:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">cd ~/Practicas_ALF</code>
+<code class="western">mkdir clase3</code>
+<code class="western">cd clase3</code></pre><p>
+Comprueba que Flex y GCC están disponibles:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">flex --version</code>
+<code class="western">gcc --version</code></pre><p>
+Vamos a crear dos ficheros:</p>
+<ul>
+	<li><p><code class="western">luma.l</code>: contendrá las reglas
+	del analizador léxico.</p></li>
+	<li><p><code class="western">luma_tokens.h</code>: contendrá los
+	códigos de los tokens.</p></li>
+</ul>
+<p>Puedes utilizar Nano para crear los ficheros:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">nano luma.l </code><code class="western">(</code><code class="western">/</code><code class="western">Crtl+O /Enter/ Crtl+X)</code></pre><p>
+También puedes utilizar otro editor si lo prefieres.</p>
+<h2 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+2. Conocer el lenguaje Luma (5 minutos)</h2>
+<p>Luma es un lenguaje ficticio muy sencillo. Nuestro analizador
+reconocerá los siguientes elementos:</p>
+<table width="413" cellpadding="2" cellspacing="0">
+	<col width="152"/>
+	<col width="252"/>
+	<tr>
+		<th width="152" style="border: none; padding: 0in"><p>Elemento</p>
+		</th>
+		<th width="252" style="border: none; padding: 0in"><p>Ejemplo</p>
+		</th>
+	</tr>
+	<tr>
+		<td width="152" style="border: none; padding: 0in"><p>Palabras
+			reservadas</p>
+		</td>
+		<td width="252" style="border: none; padding: 0in"><p><code class="western">inicio</code>,
+			<code class="western">fin</code>, <code class="western">mostrar</code></p>
+		</td>
+	</tr>
+	<tr>
+		<td width="152" style="border: none; padding: 0in"><p>Identificadores</p>
+		</td>
+		<td width="252" style="border: none; padding: 0in"><p><code class="western">contador</code>,
+			<code class="western">dato2</code>, <code class="western">mi_variable</code></p>
+		</td>
+	</tr>
+	<tr>
+		<td width="152" style="border: none; padding: 0in"><p>Enteros</p>
+		</td>
+		<td width="252" style="border: none; padding: 0in"><p><code class="western">25</code>,
+			<code class="western">100</code>, <code class="western">0</code></p>
+		</td>
+	</tr>
+	<tr>
+		<td width="152" style="border: none; padding: 0in"><p>Reales</p>
+		</td>
+		<td width="252" style="border: none; padding: 0in"><p><code class="western">3.14</code>,
+			<code class="western">10.5</code></p>
+		</td>
+	</tr>
+	<tr>
+		<td width="152" style="border: none; padding: 0in"><p>Cadenas</p>
+		</td>
+		<td width="252" style="border: none; padding: 0in"><p><code class="western">&quot;Hola&quot;</code>,
+			<code class="western">&quot;Buenos dias&quot;</code></p>
+		</td>
+	</tr>
+	<tr>
+		<td width="152" style="border: none; padding: 0in"><p>Operadores</p>
+		</td>
+		<td width="252" style="border: none; padding: 0in"><p><code class="western">+</code>,
+			<code class="western">-</code>, <code class="western">*</code>, <code class="western">/</code>,
+			<code class="western">=</code></p>
+		</td>
+	</tr>
+	<tr>
+		<td width="152" style="border: none; padding: 0in"><p>Delimitadores</p>
+		</td>
+		<td width="252" style="border: none; padding: 0in"><p><code class="western">(</code>,
+			<code class="western">)</code>, <code class="western">;</code></p>
+		</td>
+	</tr>
+	<tr>
+		<td width="152" style="border: none; padding: 0in"><p>Comentarios
+			de línea</p>
+		</td>
+		<td width="252" style="border: none; padding: 0in"><p><code class="western">//
+			esto es un comentario</code></p>
+		</td>
+	</tr>
+	<tr>
+		<td width="152" style="border: none; padding: 0in"><p>Comentarios
+			de bloque</p>
+		</td>
+		<td width="252" style="border: none; padding: 0in"><p><code class="western">/*
+			comentario */</code></p>
+		</td>
+	</tr>
+</table>
+<p>El objetivo es que Flex reconozca cada elemento y realice la
+acción correspondiente.</p>
+<h2 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+3. Crear los códigos de los tokens (10 minutos)</h2>
+<p>Crea el fichero <code class="western">luma_tokens.h</code>:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">nano luma_tokens.h</code></pre><p>
+Escribe el siguiente contenido:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">#define INICIO        258</code>
+<code class="western">#define FIN           259</code>
+<code class="western">#define MOSTRAR       260</code>
+<code class="western">#define IDENTIFICADOR 261</code>
+<code class="western">#define ENTERO        262</code>
+<code class="western">#define REAL          263</code>
+<code class="western">#define CADENA        264</code></pre><p>
+Estos códigos son propios de nuestro ejercicio. No corresponden a
+ningún lenguaje real ni a los códigos de las prácticas evaluables.</p>
+<p>Guarda el fichero.</p>
+<h2 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+4. Reconocer palabras reservadas e identificadores (20 minutos)</h2>
+<p>Abre el fichero <code class="western">luma.l</code>:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">nano luma.l</code></pre><p>
+Escribe el siguiente contenido:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">%{</code>
+<code class="western">#include &lt;stdio.h&gt;</code>
+<code class="western">#include &quot;luma_tokens.h&quot;</code>
+<code class="western">%}</code>
+
+<code class="western">LETRA [a-zA-Z]</code>
+<code class="western">DIGITO [0-9]</code>
+
+<code class="western">%%</code>
+
+<code class="western">&quot;inicio&quot;    { printf(&quot;INICIO: %s\n&quot;, yytext); return INICIO; }</code>
+<code class="western">&quot;fin&quot;       { printf(&quot;FIN: %s\n&quot;, yytext); return FIN; }</code>
+<code class="western">&quot;mostrar&quot;   { printf(&quot;MOSTRAR: %s\n&quot;, yytext); return MOSTRAR; }</code>
+
+<code class="western">{LETRA}({LETRA}|{DIGITO}|_)* {</code>
+<code class="western">    </code><code class="western">printf(&quot;IDENTIFICADOR: %s\n&quot;, yytext);</code>
+<code class="western">    </code><code class="western">return IDENTIFICADOR;</code>
+<code class="western">}</code>
+
+<code class="western">[ \t\n]+    ;</code>
+
+<code class="western">.           { printf(&quot;SIMBOLO: %s\n&quot;, yytext); }</code>
+
+<code class="western">%%</code>
+
+<code class="western">int main() {</code>
+<code class="western">    </code><code class="western">while (yylex() != 0) {</code>
+<code class="western">    </code><code class="western">}</code>
+
+<code class="western">    </code><code class="western">return 0;</code>
+<code class="western">}</code></pre><p>
+Guarda el fichero.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Compilar el analizador</h3>
+<p>Ejecuta:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">flex luma.l</code>
+<code class="western">gcc lex.yy.c -o luma -lfl</code></pre><p>
+Flex genera el fichero <code class="western">lex.yy.c</code>, que
+contiene el código C del analizador. Después, GCC compila ese
+código y genera el ejecutable <code class="western">luma</code>.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Probar el analizador</h3>
+<p>Ejecuta:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">./luma</code></pre><p>
+Escribe:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">inicio</code>
+<code class="western">contador</code>
+<code class="western">mostrar</code>
+<code class="western">fin</code></pre><p>
+Termina la entrada con <code class="western">Ctrl+D</code>.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Comprueba</h3>
+<ul>
+	<li><p>¿Se reconocen las palabras reservadas?</p></li>
+	<li><p>¿Se reconoce <code class="western">contador</code> como
+	identificador?</p></li>
+	<li><p>¿Qué sucede si escribes <code class="western">mostrar2</code>?</p></li>
+	<li><p>¿Qué sucede si escribes <code class="western">Inicio</code>
+	con mayúscula inicial?</p></li>
+</ul>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Una regla importante de Flex</h3>
+<p>Cuando varias reglas pueden reconocer una misma parte de la
+entrada, Flex aplica dos criterios:</p>
+<ol>
+	<li><p>Selecciona la coincidencia más larga.</p></li>
+	<li><p>Si varias reglas reconocen exactamente la misma cantidad de
+	caracteres, selecciona la primera regla escrita.</p></li>
+</ol>
+<p>Por eso las reglas de las palabras reservadas deben aparecer antes
+que la regla general de identificadores.</p>
+<p>Por ejemplo, <code class="western">mostrar</code> se reconoce como
+palabra reservada porque ambas reglas pueden reconocer los mismos
+caracteres, pero la regla de la palabra reservada aparece primero. En
+cambio, <code class="western">mostrar2</code> se reconoce como
+identificador porque la coincidencia más larga es la del
+identificador.</p>
+<h2 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+5. Reconocer números y cadenas (20 minutos)</h2>
+<p>Vamos a ampliar el analizador para reconocer números enteros,
+números reales y cadenas.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Añadir las definiciones</h3>
+<p>En la sección de definiciones de <code class="western">luma.l</code>,
+debajo de <code class="western">LETRA</code> y <code class="western">DIGITO</code>,
+añade:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">NUM_ENTERO {DIGITO}+</code>
+<code class="western">NUM_REAL {DIGITO}+&quot;.&quot;{DIGITO}+</code></pre><p>
+Utilizamos los nombres <code class="western">NUM_ENTERO</code> y
+<code class="western">NUM_REAL</code> para no confundir las macros de
+Flex con los códigos de los tokens definidos en <code class="western">luma_tokens.h</code>.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Añadir las reglas para números</h3>
+<p>En la sección de reglas, añade las siguientes reglas antes de la
+regla de identificadores:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">{NUM_REAL} {</code>
+<code class="western">    </code><code class="western">printf(&quot;REAL: %s\n&quot;, yytext);</code>
+<code class="western">    </code><code class="western">return REAL;</code>
+<code class="western">}</code>
+
+<code class="western">{NUM_ENTERO} {</code>
+<code class="western">    </code><code class="western">printf(&quot;ENTERO: %s\n&quot;, yytext);</code>
+<code class="western">    </code><code class="western">return ENTERO;</code>
+<code class="western">}</code></pre><p>
+Es importante que las reglas estén colocadas antes de la regla
+general de identificadores.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Añadir la regla para cadenas</h3>
+<p>Añade también esta regla:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">\&quot;([^\&quot;\\\n]|\\.)*\&quot; {</code>
+<code class="western">    </code><code class="western">printf(&quot;CADENA: %s\n&quot;, yytext);</code>
+<code class="western">    </code><code class="western">return CADENA;</code>
+<code class="western">}</code></pre><p>
+Esta expresión reconoce cadenas entre comillas dobles y permite
+secuencias de escape, como <code class="western">\&quot;</code>, para
+incluir comillas dentro de una cadena.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Probar</h3>
+<p>Guarda los cambios y compila de nuevo:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">flex luma.l</code>
+<code class="western">gcc lex.yy.c -o luma -lfl</code></pre><p>
+Ejecuta:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">./luma</code></pre><p>
+Escribe:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">25</code>
+<code class="western">3.14</code>
+<code class="western">contador</code>
+<code class="western">&quot;Hola mundo&quot;</code>
+<code class="western">&quot;Una cadena con \&quot;comillas\&quot;&quot;</code></pre><p>
+Comprueba que cada elemento se reconoce con el tipo esperado.</p>
+<p><strong>Reflexiona:</strong></p>
+<ul>
+	<li><p>¿Por qué <code class="western">3.14</code> debe reconocerse
+	como un número real y no como un entero seguido de otros
+	caracteres?</p></li>
+	<li><p>¿Qué ocurre si una cadena contiene comillas escapadas?</p></li>
+	<li><p>¿Para qué sirve <code class="western">yytext</code>?</p></li>
+</ul>
+<h2 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+6. Reconocer operadores y delimitadores (10 minutos)</h2>
+<p>Vamos a añadir reglas para reconocer algunos operadores y
+delimitadores.</p>
+<p>Añade las siguientes reglas en la sección de reglas:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">&quot;+&quot;    { printf(&quot;SUMA: %s\n&quot;, yytext); }</code>
+<code class="western">&quot;-&quot;    { printf(&quot;RESTA: %s\n&quot;, yytext); }</code>
+<code class="western">&quot;*&quot;    { printf(&quot;MULTIPLICACION: %s\n&quot;, yytext); }</code>
+<code class="western">&quot;/&quot;    { printf(&quot;DIVISION: %s\n&quot;, yytext); }</code>
+<code class="western">&quot;=&quot;    { printf(&quot;ASIGNACION: %s\n&quot;, yytext); }</code>
+<code class="western">&quot;;&quot;    { printf(&quot;PUNTO Y COMA\n&quot;); }</code>
+<code class="western">&quot;(&quot;    { printf(&quot;PARENTESIS ABRE\n&quot;); }</code>
+<code class="western">&quot;)&quot;    { printf(&quot;PARENTESIS CIERRA\n&quot;); }</code></pre><p>
+Estas reglas muestran por pantalla el elemento reconocido. En este
+ejercicio no devolvemos códigos de token para los operadores y
+delimitadores: nos centramos en observar cómo Flex los identifica.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Probar</h3>
+<p>Compila de nuevo y ejecuta el analizador. Introduce:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">contador = 25 + 3;</code>
+<code class="western">mostrar(contador);</code></pre><p>
+Observa cómo se reconocen los distintos elementos.</p>
+<h2 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+7. Ignorar comentarios (15 minutos)</h2>
+<p>Queremos que el analizador léxico ignore los comentarios del
+lenguaje Luma. Es decir, debe reconocerlos y descartarlos, sin
+mostrarlos por pantalla ni confundir su contenido con
+identificadores, números u otros elementos del lenguaje.</p>
+<p>Luma admite dos tipos de comentarios:</p>
+<ul>
+	<li><p>Comentarios de una línea.</p></li>
+	<li><p>Comentarios de varias líneas.</p></li>
+</ul>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+7.1. Comentarios de una línea</h3>
+<p>Los comentarios de una línea comienzan con <code class="western">//</code>
+y terminan al llegar al final de esa línea.</p>
+<p>Añade la siguiente regla en la <strong>sección de reglas</strong>
+de <code class="western">luma.l</code>:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">&quot;//&quot;.*    ;</code></pre><p>
+Esta regla reconoce <code class="western">//</code> y descarta todo
+el texto que aparece a continuación en esa línea.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+7.2. Comentarios de varias líneas</h3>
+<p>Para reconocer comentarios que ocupan varias líneas utilizaremos
+un estado exclusivo de Flex.</p>
+<p><strong>Paso 1. Declarar el estado COMENTARIO</strong></p>
+<p>En la sección de definiciones de <code class="western">luma.l</code>,
+antes del primer separador <code class="western">%%</code>, añade:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">%x COMENTARIO</code></pre><p>
+Esta declaración permite crear un estado exclusivo llamado
+<code class="western">COMENTARIO</code>, que utilizaremos mientras
+Flex esté leyendo el contenido de un comentario de varias líneas.</p>
+<p><strong>Importante:</strong> si ya tienes otras declaraciones en
+esta sección, no las elimines. Simplemente añade esta línea.</p>
+<p><strong>Paso 2. Añadir las reglas de los comentarios</strong></p>
+<p>En la sección de reglas, añade las siguientes reglas:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">&quot;/*&quot;                    { BEGIN(COMENTARIO); }</code>
+
+<code class="western">&lt;COMENTARIO&gt;&quot;*/&quot;        { BEGIN(INITIAL); }</code>
+<code class="western">&lt;COMENTARIO&gt;\n          ;</code>
+<code class="western">&lt;COMENTARIO&gt;.           ;</code>
+
+<code class="western">&lt;COMENTARIO&gt;&lt;&lt;EOF&gt;&gt; {</code>
+<code class="western">    </code><code class="western">fprintf(stderr,</code>
+<code class="western">            </code><code class="western">&quot;Error lexico en linea %d: comentario sin cerrar\n&quot;,</code>
+<code class="western">            </code><code class="western">yylineno);</code>
+<code class="western">    </code><code class="western">return 0;</code>
+<code class="western">}</code></pre><p>
+<strong>Importante: dónde colocar estas reglas</strong></p>
+<p>Las reglas de los comentarios deben aparecer <strong>al principio
+de la sección de reglas</strong>, antes de las reglas de palabras
+clave, identificadores, números, operadores y delimitadores que
+hemos añadido en los apartados anteriores.</p>
+<p>Por tanto:</p>
+<ul>
+	<li><p>Coloca primero las reglas de los comentarios de una línea y
+	de varias líneas.</p></li>
+	<li><p>Después, conserva las reglas de palabras clave,
+	identificadores, números y cadenas.</p></li>
+	<li><p>Finalmente, deja las reglas de operadores y delimitadores.</p></li>
+</ul>
+<p>Si ya habías escrito las reglas de operadores en el apartado 6,
+no las dupliques: simplemente déjalas debajo de las reglas de
+comentarios.</p>
+<p>Por ejemplo, la regla que reconoce <code class="western">/*</code>
+debe estar antes que la regla que reconoce <code class="western">/</code>.</p>
+<p><strong>¿Cómo funcionan estas reglas?</strong></p>
+<ul>
+	<li><p>Cuando Flex encuentra <code class="western">/*</code>, entra
+	en el estado <code class="western">COMENTARIO</code>.</p></li>
+	<li><p>Mientras permanece en ese estado, ignora los caracteres y los
+	saltos de línea.</p></li>
+	<li><p>Cuando encuentra <code class="western">*/</code>, vuelve al
+	estado inicial mediante <code class="western">BEGIN(INITIAL)</code>.</p></li>
+	<li><p>Si llega al final del fichero sin encontrar <code class="western">*/</code>,
+	muestra un mensaje de error léxico.</p></li>
+</ul>
+<p>La última regla permite detectar los comentarios de bloque que no
+se han cerrado correctamente.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+7.3. Probar el reconocimiento de comentarios</h3>
+<p>Compila y ejecuta el analizador con la siguiente entrada:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">inicio</code>
+<code class="western">// Esta linea no debe aparecer</code>
+<code class="western">contador = 25;</code>
+<code class="western">/* Este comentario</code>
+<code class="western">   </code><code class="western">ocupa varias lineas */</code>
+<code class="western">fin</code></pre><p>
+Comprueba que:</p>
+<ul>
+	<li><p>El contenido de los comentarios no aparece por pantalla.</p></li>
+	<li><p>Las palabras que aparecen dentro de los comentarios no se
+	reconocen como identificadores.</p></li>
+	<li><p>El analizador continúa reconociendo correctamente los
+	elementos que aparecen después de cada comentario.</p></li>
+</ul>
+<p><strong>Prueba adicional:</strong> escribe un comentario de bloque
+sin cerrarlo:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">inicio</code>
+<code class="western">/* Este comentario no termina</code>
+<code class="western">fin</code></pre><p>
+Comprueba qué mensaje aparece y explica por qué se produce ese
+error.</p>
+<p style="line-height: 115%"><br/>
+<br/>
+
+</p>
+<h2 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+8. Leer un fichero y detectar errores (20 minutos)</h2>
+<p>Hasta ahora hemos introducido los datos por teclado. Vamos a
+modificar el programa para que pueda recibir un fichero como
+argumento.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Consultar el número de línea</h3>
+<p>En la sección inicial del fichero, antes del primer <code class="western">%%</code>,
+añade:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">%option yylineno</code></pre><p>
+Esta opción permite consultar la variable <code class="western">yylineno</code>,
+que contiene el número de línea actual.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Detectar caracteres no reconocidos</h3>
+<p>En este momento, al final de las reglas tenemos:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">. { printf(&quot;SIMBOLO: %s\n&quot;, yytext); }</code></pre><p>
+Vamos a sustituir esa regla por una que informe de los caracteres que
+no reconoce nuestro analizador:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">. {</code>
+<code class="western">    </code><code class="western">fprintf(stderr,</code>
+<code class="western">            </code><code class="western">&quot;Error lexico en linea %d: caracter '%s'\n&quot;,</code>
+<code class="western">            </code><code class="western">yylineno, yytext);</code>
+<code class="western">}</code></pre><p>
+Esta regla debe colocarse después de todas las reglas que reconocen
+elementos válidos.</p>
+<p>Los espacios, tabuladores y saltos de línea ya se descartan
+mediante la regla <code class="western">[ \t\n]+</code>, por lo que
+no se consideran errores.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Modificar la función <code class="western">main()</code></h3>
+<p>Sustituye el <code class="western">main()</code> anterior por el
+siguiente:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">int main(int argc, char **argv) {</code>
+<code class="western">    </code><code class="western">if (argc != 2) {</code>
+<code class="western">        </code><code class="western">fprintf(stderr, &quot;Uso: %s fichero\n&quot;, argv[0]);</code>
+<code class="western">        </code><code class="western">return 1;</code>
+<code class="western">    </code><code class="western">}</code>
+
+<code class="western">    </code><code class="western">yyin = fopen(argv[1], &quot;r&quot;);</code>
+
+<code class="western">    </code><code class="western">if (yyin == NULL) {</code>
+<code class="western">        </code><code class="western">perror(&quot;No se pudo abrir el fichero&quot;);</code>
+<code class="western">        </code><code class="western">return 1;</code>
+<code class="western">    </code><code class="western">}</code>
+
+<code class="western">    </code><code class="western">while (yylex() != 0) {</code>
+<code class="western">    </code><code class="western">}</code>
+
+<code class="western">    </code><code class="western">fclose(yyin);</code>
+<code class="western">    </code><code class="western">return 0;</code>
+<code class="western">}</code></pre><p>
+La variable <code class="western">yyin</code> permite indicar a Flex
+de dónde debe leer la entrada. En este caso, utilizamos <code class="western">fopen()</code>
+para abrir el fichero indicado como argumento.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Crear un fichero de prueba</h3>
+<p>Crea un fichero llamado <code class="western">prueba.luma</code>:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">nano prueba.luma</code></pre><p>
+Escribe:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">inicio</code>
+<code class="western">contador = 25;</code>
+<code class="western">mostrar(&quot;Hola&quot;);</code>
+<code class="western">dato = 3.14;</code>
+<code class="western">// comentario</code>
+<code class="western">fin</code></pre><p>
+Guarda el fichero.</p>
+<h3 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+Compilar y ejecutar</h3>
+<p>Compila de nuevo:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">flex luma.l</code>
+<code class="western">gcc lex.yy.c -o luma -lfl</code></pre><p>
+Ejecuta el analizador indicando el fichero:</p>
+<pre class="western" style="margin-bottom: 0.1in; line-height: 115%"><code class="western">./luma prueba.luma</code></pre><p>
+Comprueba que se reconocen correctamente los elementos del fichero.</p>
+<p>Prueba también a introducir un carácter que no esté contemplado
+por nuestras reglas. Observa el mensaje de error y el número de
+línea.</p>
+<h2 class="western" style="margin-top: 0in; margin-bottom: 0.1in; line-height: 115%">
+9. Comprobación final (10 minutos)</h2>
+<p>Antes de terminar, comprueba que puedes explicar:</p>
+<ul>
+	<li><p>Qué contiene un fichero <code class="western">.l</code>.</p></li>
+	<li><p>Para qué sirven las definiciones y las reglas.</p></li>
+	<li><p>Qué representa <code class="western">yytext</code>.</p></li>
+	<li><p>Cómo se utilizan las macros.</p></li>
+	<li><p>Cómo se reconocen las palabras reservadas.</p></li>
+	<li><p>Por qué importa el orden de las reglas.</p></li>
+	<li><p>Qué diferencia hay entre reconocer un elemento y devolver un
+	token.</p></li>
+	<li><p>Para qué sirve <code class="western">return</code>.</p></li>
+	<li><p>Qué función tiene el fichero de cabecera <code class="western">.h</code>.</p></li>
+	<li><p>Cómo se ignoran los comentarios.</p></li>
+	<li><p>Para qué sirven los estados de Flex.</p></li>
+	<li><p>Cómo se lee un fichero mediante <code class="western">yyin</code>.</p></li>
+	<li><p>Cómo se consulta el número de línea.</p></li>
+	<li><p>Cómo se informa de un error léxico.</p></li>
+</ul>
+<hr/>
+
+<p>Material de la Práctica 3. El documento original está disponible para su descarga al inicio de esta página.</p>
+</article>
+</main>
+<footer>TALF-ALF · Clases prácticas</footer>
+</body>
+</html>
