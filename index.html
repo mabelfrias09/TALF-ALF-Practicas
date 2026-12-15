@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -10,18 +9,16 @@
 
 <style>
 :root {
-    --navy: #514263;
-    --blue: #89799d;
-    --gold: #d5a6a1;
-    --ink: #302c36;
-    --muted: #716a78;
-    --paper: #f5f1f5;
-    --line: #e5dfe8;
+    --plum: #514263;
+    --lavender: #89799D;
+    --rose: #D5A6A1;
+    --ink: #302C36;
+    --muted: #716B78;
+    --paper: #F5F1F5;
+    --line: #E5DDE7;
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -36,14 +33,14 @@ body {
 }
 
 .hero {
-    background: linear-gradient(125deg, #514263, #89799d);
+    background: linear-gradient(125deg, #514263, #89799D);
     color: white;
     padding: 55px 0;
-    border-bottom: 5px solid var(--gold);
+    border-bottom: 5px solid var(--rose);
 }
 
 .eyebrow {
-    color: #f2dfe0;
+    color: #F0D8D5;
     text-transform: uppercase;
     letter-spacing: .12em;
     font-size: .8rem;
@@ -56,10 +53,7 @@ h1 {
     margin: .2em 0;
 }
 
-.hero p {
-    max-width: 700px;
-    color: #f1eaf2;
-}
+.hero p { max-width: 700px; color: #F1ECF3; }
 
 nav {
     background: white;
@@ -73,27 +67,13 @@ nav .wrap {
     padding: 13px 0;
 }
 
-a {
-    color: #625174;
-}
+a { color: var(--plum); }
+nav a { text-decoration: none; font-weight: 650; }
 
-nav a {
-    text-decoration: none;
-    font-weight: 650;
-}
+main { padding: 40px 0 60px; }
+h2 { color: var(--plum); }
 
-main {
-    padding: 40px 0 60px;
-}
-
-h2 {
-    color: var(--navy);
-}
-
-.intro {
-    max-width: 760px;
-    color: #475569;
-}
+.intro { max-width: 760px; color: #625B68; }
 
 .grid {
     display: grid;
@@ -107,7 +87,7 @@ h2 {
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 22px;
-    box-shadow: 0 5px 18px #5142630b;
+    box-shadow: 0 5px 18px #302C360b;
 }
 
 .num {
@@ -116,35 +96,29 @@ h2 {
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: #f7edda;
-    color: var(--navy);
+    background: #EEE7F0;
+    color: var(--plum);
     font-weight: 800;
 }
 
-.card h3 {
-    color: var(--navy);
-    margin: 12px 0 5px;
-}
+.card h3 { color: var(--plum); margin: 12px 0 5px; }
+.card p { color: var(--muted); font-size: .95rem; }
+.card a { font-weight: 700; }
 
-.card p {
-    color: var(--muted);
-    font-size: .95rem;
-}
-
-.card a {
-    font-weight: 700;
-}
-
-.notice {
-    background: white;
-    border-left: 4px solid var(--gold);
-    padding: 16px 20px;
-    border-radius: 8px;
+.tag {
+    display: inline-block;
+    margin-top: 2px;
+    color: #71627F;
+    background: #F1EBF3;
+    border-radius: 20px;
+    padding: 3px 9px;
+    font-size: .78rem;
+    font-weight: 650;
 }
 
 footer {
-    background: var(--navy);
-    color: #f1eaf2;
+    background: var(--plum);
+    color: #F1ECF3;
     text-align: center;
     padding: 22px;
 }
@@ -165,7 +139,6 @@ footer {
     <div class="wrap">
         <a href="#inicio">Inicio</a>
         <a href="#practicas">Prácticas</a>
-        <a href="#materiales">Materiales de apoyo</a>
     </div>
 </nav>
 
@@ -185,8 +158,8 @@ footer {
         <h2>Clases prácticas</h2>
 
         <p class="intro">
-            Están disponibles las dos primeras prácticas y el material
-            complementario relacionado con Flex.
+            Ya están disponibles las prácticas 1, 2, 3 y 4. Selecciona cada tarjeta
+            para consultar su página y acceder a los materiales correspondientes.
         </p>
 
         <div class="grid">
@@ -205,37 +178,27 @@ footer {
                 <a href="practicas/practica-02/">Consultar práctica →</a>
             </article>
 
-        </div>
-    </section>
-
-    <section id="materiales">
-        <h2>Materiales de apoyo</h2>
-
-        <p class="intro">
-            Documentos complementarios para reforzar los contenidos
-            trabajados en las sesiones prácticas.
-        </p>
-
-        <div class="grid">
+            <article class="card">
+                <span class="num">03</span>
+                <h3>Construcción de un analizador léxico con Flex</h3>
+                <span class="tag">Material complementario</span>
+                <p>Ejercicio de apoyo basado en el lenguaje ficticio Luma.</p>
+                <a href="practicas/practica-03/">Consultar material →</a>
+            </article>
 
             <article class="card">
-                <span class="num">ODT</span>
-                <h3>Construcción de un analizador léxico con Flex</h3>
-                <p>
-                    Ejercicio de aprendizaje con el lenguaje ficticio Luma
-                    para practicar la construcción de un analizador léxico
-                    con Flex, el reconocimiento de tokens, la lectura de
-                    ficheros y la detección de errores léxicos.
-                </p>
-                <a href="materiales/Practica-3-Construccion-de-un-analizador-lexico-con-Flex.odt" download>
-                    Descargar documento original (ODT)
-                </a>
+                <span class="num">04</span>
+                <h3>Análisis sintáctico y LR(k)</h3>
+                <p>Ejercicios de análisis sintáctico y LR(k), con sus materiales asociados.</p>
+                <a href="practicas/practica-04/">Consultar práctica →</a>
             </article>
 
         </div>
     </section>
 
 </main>
+
+<footer>TALF-ALF · Clases prácticas</footer>
 
 </body>
 </html>
