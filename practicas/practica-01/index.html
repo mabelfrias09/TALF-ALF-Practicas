@@ -68,10 +68,10 @@ Análisis del texto de entrada</code></pre>
 
 %%
 
-[0-9]+          { printf("NUMERO: %s\\n", yytext); }
-[a-zA-Z]+       { printf("PALABRA: %s\\n", yytext); }
-[ \\t\\n]+        ;
-.               { printf("SIMBOLO: %s\\n", yytext); }
+[0-9]+          { printf("NUMERO: %s\n", yytext); }
+[a-zA-Z]+       { printf("PALABRA: %s\n", yytext); }
+[ \t\n]+        ;
+.               { printf("SIMBOLO: %s\n", yytext); }
 
 %%
 
@@ -96,10 +96,10 @@ int main() {
 <h3>5.1. Primera sección: declaraciones</h3><p>En esta sección podemos incluir declaraciones y código C que necesitemos utilizar en nuestro analizador. En nuestro ejemplo tenemos:</p><pre><code>%{
 #include &lt;stdio.h&gt;
 %}</code></pre><p>Las marcas <code>%{</code> y <code>%}</code> indican a Flex que el contenido que aparece entre ellas debe copiarse directamente al código C generado. En este caso incluimos <code>stdio.h</code>, porque utilizamos la función <code>printf()</code> para mostrar información por pantalla.</p>
-<h3>5.2. Segunda sección: reglas</h3><p>Esta es la parte principal de nuestro analizador. Cada regla está formada por dos elementos:</p><ul><li>Un patrón, que describe qué texto queremos reconocer.</li><li>Una acción, que indica qué debe hacer el analizador cuando encuentra ese texto.</li></ul><p>La estructura general es:</p><pre><code>patron       { accion }</code></pre><p>Por ejemplo:</p><pre><code>[0-9]+       { printf("NUMERO: %s\\n", yytext); }</code></pre><p>Cuando el analizador encuentra una secuencia de uno o más dígitos, ejecuta la acción correspondiente. En nuestro fichero tenemos cuatro reglas:</p><pre><code>[0-9]+          { printf("NUMERO: %s\\n", yytext); }
-[a-zA-Z]+       { printf("PALABRA: %s\\n", yytext); }
-[ \\t\\n]+        ;
-.               { printf("SIMBOLO: %s\\n", yytext); }</code></pre><p>Más adelante estudiaremos con detalle cómo se construyen los patrones.</p>
+<h3>5.2. Segunda sección: reglas</h3><p>Esta es la parte principal de nuestro analizador. Cada regla está formada por dos elementos:</p><ul><li>Un patrón, que describe qué texto queremos reconocer.</li><li>Una acción, que indica qué debe hacer el analizador cuando encuentra ese texto.</li></ul><p>La estructura general es:</p><pre><code>patron       { accion }</code></pre><p>Por ejemplo:</p><pre><code>[0-9]+       { printf("NUMERO: %s\n", yytext); }</code></pre><p>Cuando el analizador encuentra una secuencia de uno o más dígitos, ejecuta la acción correspondiente. En nuestro fichero tenemos cuatro reglas:</p><pre><code>[0-9]+          { printf("NUMERO: %s\n", yytext); }
+[a-zA-Z]+       { printf("PALABRA: %s\n", yytext); }
+[ \t\n]+        ;
+.               { printf("SIMBOLO: %s\n", yytext); }</code></pre><p>Más adelante estudiaremos con detalle cómo se construyen los patrones.</p>
 <h3>5.3. Tercera sección: código C adicional</h3><p>Después del segundo <code>%%</code> podemos escribir código C adicional. En nuestro ejemplo aparece:</p><pre><code>int main() {
     yylex();
     return 0;
@@ -115,7 +115,7 @@ int main() {
 1234</code></pre><p>En cambio, <code>[0-9]*</code> también permite reconocer una cadena vacía, porque admite cero repeticiones.</p>
 <h3>6.3. El punto</h3><p>El punto <code>.</code> representa cualquier carácter excepto el salto de línea. En nuestro primer analizador utilizamos esta regla para mostrar los símbolos que no habían sido reconocidos por las reglas anteriores.</p>
 <h3>6.4. Algunos caracteres especiales</h3><p>En las expresiones regulares hay caracteres que tienen un significado especial, como:</p><pre><code>. * + ? [ ] ( ) ^ $ | \\ /</code></pre><p>Cuando queremos reconocer alguno de ellos literalmente, debemos tener en cuenta su significado especial y, cuando corresponda, utilizar una barra invertida <code>\\</code> para escaparlo. Por ejemplo, para reconocer un punto literal podemos escribir:</p><pre><code>\\.</code></pre>
-<h3>6.5. Dos secuencias especiales</h3><p>En Flex también podemos utilizar:</p><ul><li><code>\\t</code>: tabulador.</li><li><code>\\n</code>: salto de línea.</li></ul><p>Por eso, en nuestro primer analizador aparece:</p><pre><code>[ \\t\\n]+        ;</code></pre><p>Esta regla reconoce una o más apariciones de espacios, tabuladores o saltos de línea y no realiza ninguna acción.</p>
+<h3>6.5. Dos secuencias especiales</h3><p>En Flex también podemos utilizar:</p><ul><li><code>\\t</code>: tabulador.</li><li><code>\\n</code>: salto de línea.</li></ul><p>Por eso, en nuestro primer analizador aparece:</p><pre><code>[ \t\n]+        ;</code></pre><p>Esta regla reconoce una o más apariciones de espacios, tabuladores o saltos de línea y no realiza ninguna acción.</p>
 <h3>6.6. Comprobar lo aprendido</h3><p><strong>Actividad 1.</strong> Indica qué reconoce cada uno de estos patrones:</p><pre><code>[0-9]+
 [a-z]+
 [A-Z][a-z]*
@@ -132,11 +132,11 @@ SIMBOLO: +
 PALABRA: mundo
 NUMERO: 456</code></pre><p>Para indicar que hemos terminado de introducir datos, pulsa <kbd>Ctrl</kbd> + <kbd>D</kbd>. El programa finalizará al alcanzar el final de la entrada.</p>
 <h3>7.4. Probar otras entradas</h3><p>Ejecuta de nuevo <code>./ejemplo</code>. Prueba estas entradas, una cada vez:</p><p><strong>Prueba 1</strong></p><pre><code>ALF 2025</code></pre><p><strong>Prueba 2</strong></p><pre><code>hola_mundo 123</code></pre><p><strong>Prueba 3</strong></p><pre><code>abc123 456def</code></pre><p><strong>Prueba 4</strong></p><pre><code>(25 + 30) * 2</code></pre><p>Observa los resultados. Responde a estas preguntas:</p><ol><li>¿Qué ocurre con las letras mayúsculas?</li><li>¿Qué ocurre con el carácter <code>_</code>?</li><li>¿Por qué <code>abc123</code> se reconoce como una palabra seguida de un número?</li><li>¿Qué regla reconoce los paréntesis y los operadores?</li></ol>
-<h3>7.5. Modificar el analizador y volver a generarlo</h3><p>Ahora vamos a realizar una pequeña modificación. Abre de nuevo el fichero:</p><pre><code>nano ejemplo.l</code></pre><p>Queremos que el signo <code>+</code> se reconozca específicamente como un operador de suma. Añade la siguiente regla antes de la regla general del punto:</p><pre><code>"+"              { printf("SUMA: %s\\n", yytext); }</code></pre><p>La sección de reglas deberá quedar así:</p><pre><code>[0-9]+           { printf("NUMERO: %s\\n", yytext); }
-[a-zA-Z]+        { printf("PALABRA: %s\\n", yytext); }
-[ \\t\\n]+         ;
-"+"              { printf("SUMA: %s\\n", yytext); }
-.                { printf("SIMBOLO: %s\\n", yytext); }</code></pre><p>Guarda los cambios y sal de Nano. Cuando modificamos <code>ejemplo.l</code>, el ejecutable que ya teníamos no cambia automáticamente. Tenemos que volver a generar el código C y compilarlo. Ejecuta de nuevo:</p><pre><code>flex ejemplo.l
+<h3>7.5. Modificar el analizador y volver a generarlo</h3><p>Ahora vamos a realizar una pequeña modificación. Abre de nuevo el fichero:</p><pre><code>nano ejemplo.l</code></pre><p>Queremos que el signo <code>+</code> se reconozca específicamente como un operador de suma. Añade la siguiente regla antes de la regla general del punto:</p><pre><code>"+"              { printf("SUMA: %s\n", yytext); }</code></pre><p>La sección de reglas deberá quedar así:</p><pre><code>[0-9]+           { printf("NUMERO: %s\n", yytext); }
+[a-zA-Z]+        { printf("PALABRA: %s\n", yytext); }
+[ \t\n]+         ;
+"+"              { printf("SUMA: %s\n", yytext); }
+.                { printf("SIMBOLO: %s\n", yytext); }</code></pre><p>Guarda los cambios y sal de Nano. Cuando modificamos <code>ejemplo.l</code>, el ejecutable que ya teníamos no cambia automáticamente. Tenemos que volver a generar el código C y compilarlo. Ejecuta de nuevo:</p><pre><code>flex ejemplo.l
 gcc lex.yy.c -o ejemplo -lfl</code></pre><p>Ahora ejecuta <code>./ejemplo</code> e introduce:</p><pre><code>hola + mundo</code></pre><p>El resultado esperado es:</p><pre><code>PALABRA: hola
 SUMA: +
 PALABRA: mundo</code></pre><p>Hemos conseguido que el analizador distinga el operador de suma del resto de símbolos.</p>
