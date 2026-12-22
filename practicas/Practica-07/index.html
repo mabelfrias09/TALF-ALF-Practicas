@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica 7 | Integración de Flex y Bison</title>
+<meta name="description" content="Práctica 7. Integración de Flex y Bison. Construcción de una pequeña calculadora.">
+<style>
+:root { --plum:#514263; --lavender:#89799D; --rose:#D5A6A1; --ink:#302C36; --muted:#716B78; --paper:#F5F1F5; --line:#E5DDE7; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+.wrap { width:min(1050px,calc(100% - 40px)); margin:auto; }
+.hero { background:linear-gradient(125deg,var(--plum),var(--lavender)); color:white; padding:48px 0; border-bottom:5px solid var(--rose); }
+.eyebrow { color:#F0D8D5; text-transform:uppercase; letter-spacing:.12em; font-size:.8rem; font-weight:700; }
+h1 { font-size:clamp(2rem,5vw,3.2rem); line-height:1.15; margin:.25em 0; }
+.hero p { max-width:820px; color:#F1ECF3; }
+nav { background:white; border-bottom:1px solid var(--line); }
+nav .wrap { display:flex; gap:22px; flex-wrap:wrap; padding:13px 0; }
+a { color:var(--plum); }
+nav a { text-decoration:none; font-weight:400; }
+main { padding:34px 0 56px; }
+h2,h3 { color:var(--plum); }
+h2 { margin-top:1.7em; }
+.content-section { background:white; border:1px solid var(--line); border-radius:16px; padding:26px 30px; margin:22px 0; box-shadow:0 5px 18px #302C360b; }
+.content-section h2:first-child { margin-top:0; }
+.downloads { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+.download { background:white; border:1px solid var(--line); border-radius:12px; padding:17px; }
+.download strong { display:block; color:var(--plum); margin-bottom:5px; }
+.download a { font-weight:700; }
+.code { background:#F1EBF3; border-left:4px solid var(--lavender); padding:14px 18px; border-radius:8px; margin:14px 0; overflow-x:auto; }
+pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:.94rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace; color:#302C36; }
+.activity-card { background:white; border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin:18px 0; }
+.activity-card h3 { margin-top:0; }
+ul,ol { padding-left:1.5rem; }
+footer { background:var(--plum); color:#F1ECF3; text-align:center; padding:20px; }
+@media(max-width:600px) { .wrap{width:min(100% - 28px,1050px)} .hero{padding:38px 0} .content-section{padding:20px 18px} .activity-card{padding:16px} }
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Práctica 7</div>
+  <h1>Integración de Flex y Bison</h1>
+  <p>En esta práctica vamos a conectar Flex y Bison para construir una pequeña calculadora. Flex reconocerá los números y los operadores, mientras que Bison comprobará que la expresión está bien formada y calculará su resultado.</p>
+</div></header>
+<nav><div class="wrap">
+  <a href="https://mabelfrias09.github.io/TALF-ALF-Practicas/">← Inicio</a>
+  <a href="#entorno">Entorno</a>
+  <a href="#bison">Bison</a>
+  <a href="#flex">Flex</a>
+  <a href="#compilar">Compilación y pruebas</a>
+  <a href="#actividades">Actividades</a>
+</div></nav>
+<main class="wrap">
+<section class="content-section" id="materiales"><div class="downloads"><div class="download">
+<strong>Hoja de ejercicios (DOCX)</strong>
+<a href="materiales/Practica_2_Integracion_de_Flex_y_Bison.docx" download>Descargar documento original</a>
+</div></div></section>
+
+<section class="content-section" id="entorno">
+<h2>1. Preparar el entorno de trabajo</h2>
+<p>Abre un terminal y comprueba que Flex, Bison y GCC están disponibles:</p>
+<div class="code"><pre>flex --version
+bison --version
+gcc --version</pre></div>
+<p>Crea un directorio para esta práctica y accede a él:</p>
+<div class="code"><pre>mkdir -p ~/Practicas_ALF_Bison_Flex
+cd ~/Practicas_ALF_Bison_Flex</pre></div>
+<p>Comprueba el directorio actual:</p><div class="code"><pre>pwd</pre></div>
+</section>
+
+<section class="content-section" id="bison">
+<h2>2. Crear el fichero de Bison</h2>
+<p>Vamos a crear un analizador que reconozca expresiones formadas por un número entero o por la suma de dos números. Además, queremos que calcule el resultado.</p>
+<p>Por ejemplo, queremos aceptar y calcular:</p><ul><li>25 → 25</li><li>8+4 → 12</li><li>100+7 → 107</li></ul>
+<p>Y queremos rechazar:</p><ul><li>+8</li><li>8+</li><li>8++4</li><li>8-4</li></ul>
+<p>Crea el fichero:</p><div class="code"><pre>nano calculadora.y</pre></div>
+<p>Escribe el siguiente contenido inicial:</p>
+<div class="code"><pre>%{
+    #include &lt;stdio.h&gt;
+
+    int yylex(void);
+    void yyerror(const char *s);
+%}
+
+%union {
+    int valor;
+}
+
+%token &lt;valor&gt; NUMERO
+%token SUMA
+
+%%
+
+/* Aquí escribiremos las reglas */
+
+%%
+
+/* Aquí escribiremos las funciones */</pre></div>
+<p>Guarda el fichero y sal de Nano. La declaración %union indica que los tokens y las reglas podrán transportar valores enteros. El token NUMERO tendrá asociado el valor del número reconocido por Flex.</p>
+<h2>3. Escribir las reglas</h2>
+<p>En la sección situada entre los dos símbolos %% escribe estas reglas:</p>
+<div class="code"><pre>entrada : NUMERO
+          { printf("Resultado: %d\n", $1); }
+        | NUMERO SUMA NUMERO
+          { printf("Resultado: %d\n", $1 + $3); }
+        ;</pre></div>
+<p>En estas acciones:</p><ul><li>$1 representa el valor del primer elemento de la producción.</li><li>$3 representa el valor del tercer elemento.</li><li>La acción printf muestra el resultado cuando se reconoce la regla correspondiente.</li></ul>
+<p>Guarda los cambios. Por ahora hemos definido qué estructuras acepta Bison y qué debe hacer cuando reconoce cada una.</p>
+</section>
+
+<section class="content-section" id="flex">
+<h2>4. Crear el analizador léxico con Flex</h2>
+<p>Ahora crearemos el fichero de Flex, que será el encargado de reconocer los caracteres de la entrada y devolver los tokens que espera Bison.</p>
+<p>Crea el fichero:</p><div class="code"><pre>nano calculadora.l</pre></div>
+<p>Escribe el siguiente contenido:</p>
+<div class="code"><pre>%{
+    #include &lt;stdlib.h&gt;
+    #include "calculadora.tab.h"
+%}
+
+%%
+
+[0-9]+     { yylval.valor = atoi(yytext); return NUMERO; }
+"+"       { return SUMA; }
+[ \t\r\n]+ { /* Ignorar espacios en blanco */ }
+.         { return yytext[0]; }
+
+%%</pre></div>
+<p>Observa las reglas:</p><ul><li>[0-9]+ reconoce uno o más dígitos.</li><li>yytext contiene el texto reconocido por Flex.</li><li>atoi(yytext) convierte ese texto en un número entero.</li><li>yylval.valor guarda ese valor para que Bison pueda utilizarlo.</li><li>return NUMERO devuelve el token NUMERO; el signo + devuelve SUMA.</li><li>Los espacios en blanco se ignoran. La última regla devuelve cualquier otro carácter.</li></ul>
+<p>La línea <code>#include "calculadora.tab.h"</code> permite que Flex utilice las mismas definiciones de tokens que Bison.</p>
+<h2>5. Añadir las funciones main() y yyerror()</h2>
+<p>Debajo del segundo %% de calculadora.y, añade las funciones siguientes:</p>
+<div class="code"><pre>int main(void) {
+     return yyparse();
+}
+
+void yyerror(const char *s) {
+     printf("Error sintáctico: %s\n", s);
+}</pre></div>
+<p>La función main() inicia el análisis llamando a yyparse(). Durante ese análisis, Bison solicita tokens a Flex mediante yylex(). La función yyerror() muestra un mensaje cuando se produce un error sintáctico.</p>
+<p>Guarda los dos ficheros: calculadora.y y calculadora.l.</p>
+</section>
+
+<section class="content-section" id="compilar">
+<h2>6. Generar y compilar el analizador</h2>
+<p>Primero ejecuta Bison para generar el código C y el fichero de cabecera con las definiciones de los tokens:</p><div class="code"><pre>bison -d calculadora.y</pre></div>
+<p>Comprueba los ficheros generados:</p><div class="code"><pre>ls</pre></div>
+<p>A continuación, ejecuta Flex para generar el analizador léxico:</p><div class="code"><pre>flex calculadora.l</pre></div>
+<p>Por último, compila los ficheros generados:</p><div class="code"><pre>gcc -o calculadora calculadora.tab.c lex.yy.c -lfl</pre></div>
+<p>Si no aparecen errores, se habrá generado el ejecutable calculadora.</p>
+<p>Recuerda el orden: primero Bison, porque genera calculadora.tab.h; después Flex, que incluye ese fichero; finalmente GCC, que compila los dos analizadores.</p>
+<h2>7. Ejecutar y probar el analizador</h2>
+<p>Ejecuta el programa:</p><div class="code"><pre>./calculadora</pre></div>
+<p>Introduce una entrada y pulsa Ctrl + D para indicar el final de la entrada. Prueba cada una de las siguientes entradas, ejecutando de nuevo el programa para cada prueba:</p>
+<ul><li>25</li><li>8+4</li><li>100 + 7</li><li>+8</li><li>8+</li><li>8++4</li><li>8-4</li></ul>
+<p>Anota cuáles son aceptadas, cuáles producen un error sintáctico y qué resultado se muestra en los casos correctos.</p>
+<p>Comprueba que Flex reconoce los elementos de la entrada y que Bison decide si su combinación cumple las reglas de la gramática.</p>
+</section>
+
+<section class="content-section" id="actividades">
+<h2>8. Ampliar la calculadora</h2>
+<div class="activity-card">
+<h3>Actividad 1. Añadir una resta</h3>
+<p>Modifica la especificación para que también reconozca y calcule una resta de dos números.</p>
+<p><strong>En calculadora.y, declara el nuevo token:</strong></p><div class="code"><pre>%token RESTA</pre></div>
+<p><strong>En calculadora.l, añade una regla para reconocer el signo menos:</strong></p><div class="code"><pre>"-"     { return RESTA; }</pre></div>
+<p><strong>Añade una alternativa a la regla entrada para reconocer la resta y mostrar su resultado:</strong></p><div class="code"><pre>| NUMERO RESTA NUMERO
+  { printf("Resultado: %d\n", $1 - $3); }</pre></div>
+<p>Guarda los cambios y vuelve a generar y compilar el analizador:</p><div class="code"><pre>bison -d calculadora.y
+flex calculadora.l
+gcc -o calculadora calculadora.tab.c lex.yy.c -lfl</pre></div>
+<p>Comprueba el funcionamiento con:</p><div class="code"><pre>25-10
+25+10
+25-</pre></div>
+<p>¿Cuáles se reconocen? ¿Qué resultado se obtiene?</p>
+</div>
+<div class="activity-card">
+<h3>Actividad 2. Reconocer expresiones con varios operadores</h3>
+<p>Como ampliación, modifica la gramática para que pueda reconocer expresiones con varias sumas o restas, por ejemplo:</p>
+<ul><li>8+4+2</li><li>20-5-3</li><li>8+4-2</li></ul>
+<p>Para permitir varias operaciones, vamos a utilizar un nuevo símbolo no terminal llamado expresion. Este símbolo podrá representar un número o una expresión a la que añadimos otra operación.</p>
+<p><strong>1. Declarar el tipo de la nueva expresión</strong></p>
+<p>En calculadora.y, debajo de las declaraciones de los tokens, añade:</p><div class="code"><pre>%type &lt;valor&gt; expresion</pre></div>
+<p>Esto indica a Bison que expresion también tendrá asociado un valor entero, igual que el token NUMERO.</p>
+<p><strong>2. Modificar las reglas de la gramática</strong></p>
+<p>Sustituye las reglas que tenemos actualmente, situadas entre los dos símbolos %%, por estas:</p>
+<div class="code"><pre>entrada : expresion
+          { printf("Resultado: %d\n", $1); }
+        ;
+
+expresion : NUMERO
+            { $$ = $1; }
+          | expresion SUMA NUMERO
+            { $$ = $1 + $3; }
+          | expresion RESTA NUMERO
+            { $$ = $1 - $3; }
+        ;</pre></div>
+<p><strong>3. Comprender las acciones semánticas</strong></p>
+<ul><li>$$ representa el valor que se obtiene para el símbolo situado a la izquierda de la producción.</li><li>$1 representa el valor del primer elemento de la producción.</li><li>$3 representa el valor del tercer elemento.</li></ul>
+<p>Por ejemplo, en:</p><div class="code"><pre>expresion SUMA NUMERO
+{ $$ = $1 + $3; }</pre></div>
+<p>$1 contiene el resultado de la expresión anterior y $3 contiene el nuevo número. Bison suma ambos valores y guarda el resultado en $$.</p>
+<p>La primera regla, expresion : NUMERO, es el caso inicial: permite que una expresión sea simplemente un número.</p>
+<p>Las otras dos reglas permiten añadir una suma o una resta a una expresión que ya existe. Así podemos encadenar varias operaciones.</p>
+<p><strong>4. Generar y compilar de nuevo</strong></p>
+<p>Como hemos modificado la gramática, ejecuta:</p><div class="code"><pre>bison -d calculadora.y
+flex calculadora.l
+gcc -o calculadora calculadora.tab.c lex.yy.c -lfl</pre></div>
+<p><strong>5. Probar el funcionamiento</strong></p>
+<p>Ejecuta el programa y comprueba estos casos:</p><div class="code"><pre>8+4+2
+20-5-3
+8+4-2
+8++4</pre></div>
+</div>
+<div class="activity-card">
+<h3>Actividad 3. Incorporar la multiplicación y la precedencia</h3>
+<p>Si has terminado las actividades anteriores, incorpora el operador de multiplicación (*). Declara el token MULT, añade su regla en Flex y una producción en Bison.</p>
+<p>Indica a Bison que la multiplicación tiene mayor prioridad que la suma y la resta mediante las declaraciones:</p>
+<div class="code"><pre>%left SUMA RESTA
+%left MULT</pre></div>
+<p>Añade la acción semántica correspondiente a la multiplicación. Regenera y compila el analizador.</p>
+<p>Prueba la expresión 2+3*4. ¿Se obtiene 14? Explica por qué la multiplicación se realiza antes que la suma.</p>
+<p>%left indica que los operadores de esa línea son asociativos por la izquierda.</p>
+</div>
+<p>En esta práctica hemos conectado el analizador léxico y el analizador sintáctico. Flex reconoce los tokens y Bison comprueba su estructura y ejecuta las acciones asociadas a las reglas.</p>
+</section>
+
+<p style="color:#716B78; margin-top:30px;">Material de la Práctica 7. El documento original está disponible para su descarga al inicio de esta página.</p>
+</main>
+<footer>TALF-ALF · Clases prácticas</footer>
+</body>
+</html>
