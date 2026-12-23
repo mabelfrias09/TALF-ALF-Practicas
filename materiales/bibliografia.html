@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibliografía y materiales complementarios | Análisis Léxico y Formal</title>
+    <style>
+        :root {
+            --ciruela: #514263;
+            --lavanda: #89799D;
+            --rosa: #D5A6A1;
+            --fondo: #F5F1F5;
+            --grafito: #302C36;
+            --blanco: #FFFFFF;
+            --borde: #E5DDE8;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.65;
+            color: var(--grafito);
+            background: var(--fondo);
+        }
+
+        header {
+            padding: 48px 20px 42px;
+            color: var(--blanco);
+            text-align: center;
+            background: var(--ciruela);
+        }
+
+        header .eyebrow {
+            margin: 0 0 10px;
+            color: #E9DFEE;
+            font-size: 0.9rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        header h1 {
+            max-width: 900px;
+            margin: 0 auto 10px;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            line-height: 1.2;
+        }
+
+        header p {
+            max-width: 760px;
+            margin: 0 auto;
+            color: #F2ECF4;
+            font-size: 1.05rem;
+        }
+
+        nav {
+            background: var(--blanco);
+            border-bottom: 1px solid var(--borde);
+        }
+
+        nav .wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 26px;
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 14px 22px;
+        }
+
+        nav a {
+            color: var(--ciruela);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        nav a:hover, nav a:focus {
+            color: #765D8D;
+            text-decoration: underline;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 38px auto 56px;
+            padding: 0 22px;
+        }
+
+        .intro { margin-bottom: 26px; }
+        .intro p { margin-top: 0; }
+
+        section {
+            margin: 22px 0;
+            padding: 25px 28px;
+            background: var(--blanco);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(48, 44, 54, 0.04);
+        }
+
+        h2 {
+            margin: 0 0 16px;
+            color: var(--ciruela);
+            font-size: 1.35rem;
+        }
+
+        h3 {
+            margin: 20px 0 6px;
+            color: var(--ciruela);
+            font-size: 1.08rem;
+        }
+
+        h3:first-of-type { margin-top: 8px; }
+
+        p { margin: 8px 0 13px; }
+
+        .reference { margin: 10px 0; }
+
+        a {
+            color: #66517C;
+            overflow-wrap: anywhere;
+        }
+
+        a:hover, a:focus { color: var(--ciruela); }
+
+        .note {
+            padding: 16px 19px;
+            background: #F8F5F8;
+            border-left: 4px solid var(--rosa);
+            border-radius: 6px;
+        }
+
+        footer {
+            padding: 22px;
+            color: #665F6C;
+            text-align: center;
+            font-size: 0.92rem;
+        }
+
+        @media (max-width: 600px) {
+            header { padding: 38px 18px 34px; }
+            main { margin-top: 25px; padding: 0 15px; }
+            section { padding: 21px 19px; }
+            nav .wrap { gap: 8px 18px; padding: 13px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<header id="inicio">
+    <h1>Bibliografía y materiales complementarios</h1>
+    <p>Recursos para ampliar y consultar los contenidos de la asignatura</p>
+</header>
+
+<nav>
+    <div class="wrap">
+        <a href="../index.html">← Inicio</a>
+        <a href="#bibliografia">Bibliografía</a>
+        <a href="#lrk">Análisis sintáctico LR(k)</a>
+        <a href="#herramientas">Documentación de las herramientas</a>
+    </div>
+</nav>
+
+<main>
+    <div class="intro">
+        <p>En esta página se recogen referencias bibliográficas y documentación técnica relacionadas con los contenidos de Análisis Léxico y Formal. Estos recursos permiten ampliar los conceptos trabajados en las prácticas y consultar con más detalle las herramientas utilizadas.</p>
+    </div>
+
+    <section id="bibliografia">
+        <h2>1. Bibliografía sobre compiladores</h2>
+        <p class="reference">Aho, A. V., Lam, M. S., Sethi, R. y Ullman, J. D. (2008). <em>Compiladores: principios, técnicas y herramientas</em> (2.ª ed.). Pearson Educación. ISBN 978-970-26-1133-2.</p>
+        <p class="reference">Edición original en inglés: Aho, A. V., Lam, M. S., Sethi, R. y Ullman, J. D. (2007). <em>Compilers: Principles, Techniques, and Tools</em> (2nd ed.). Addison-Wesley. ISBN 978-0-321-48681-3.</p>
+    </section>
+
+    <section id="lrk">
+        <h2>2. Material sobre análisis sintáctico LR(k)</h2>
+        <p class="reference">Darriba Bilbao, V. M. (2024, 29 de enero). <em>Analizadores sintácticos LR(k)</em>.</p>
+        <p>Material docente que presenta la familia de analizadores LR(k), el análisis ascendente por salto-reducción y las variantes SLR(k) y LALR(k).</p>
+    </section>
+
+    <section id="herramientas">
+        <h2>3. Documentación de las herramientas</h2>
+
+        <h3>Flex</h3>
+        <p class="reference">Paxson, V., Estes, W. y Millaway, J. (2015). <em>Lexical Analysis with Flex</em> (versión 2.6.0, 10 de noviembre de 2015). The Flex Project.</p>
+        <p>Manual en línea: <a href="https://westes.github.io/flex/manual/" target="_blank" rel="noopener noreferrer">https://westes.github.io/flex/manual/</a></p>
+
+        <h3>GNU Bison</h3>
+        <p class="reference">Donnelly, C. y Stallman, R. (2020). <em>Bison: The Yacc-compatible Parser Generator</em> (versión 3.7.1, 28 de julio de 2020). Free Software Foundation.</p>
+        <p>Manual en línea: <a href="https://www.gnu.org/software/bison/manual/" target="_blank" rel="noopener noreferrer">https://www.gnu.org/software/bison/manual/</a></p>
+    </section>
+
+    <section>
+        <p>La bibliografía sobre compiladores ofrece una visión general y sistemática de los fundamentos y las técnicas de construcción de compiladores. El material sobre LR(k) complementa los contenidos de análisis sintáctico. Los manuales de Flex y GNU Bison son documentación de consulta para profundizar en el funcionamiento y las opciones de ambas herramientas.</p>
+    </section>
+
+    <section>
+        <h2>Nota</h2>
+        <p>Esta página recoge referencias bibliográficas y enlaces a documentación en línea. No se reproducen ni se alojan aquí copias de los libros o documentos citados. Para consultar las obras, debe acudirse a los canales de acceso legítimos, como bibliotecas, editoriales o las páginas oficiales de los proyectos.</p>
+    </section>
+</main>
+
+<footer>
+    Análisis Léxico y Formal · Materiales complementarios
+</footer>
+
+</body>
+</html>
