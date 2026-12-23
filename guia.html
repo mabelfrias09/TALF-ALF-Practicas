@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentación y guía de uso | Campus de prácticas ALF</title>
+    <style>
+        :root {
+            --ciruela: #514263;
+            --lavanda: #89799D;
+            --rosa: #D5A6A1;
+            --fondo: #F5F1F5;
+            --grafito: #302C36;
+            --blanco: #FFFFFF;
+            --borde: #E5DDE8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.65;
+            color: var(--grafito);
+            background: var(--fondo);
+        }
+
+        header {
+            padding: 48px 20px 42px;
+            color: var(--blanco);
+            text-align: center;
+            background: var(--ciruela);
+        }
+
+        header h1 {
+            max-width: 900px;
+            margin: 0 auto 12px;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            line-height: 1.2;
+        }
+
+        header p {
+            max-width: 760px;
+            margin: 0 auto;
+            color: #F2ECF4;
+            font-size: 1.05rem;
+        }
+
+        nav {
+            background: var(--blanco);
+            border-bottom: 1px solid var(--borde);
+        }
+
+        nav .wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 26px;
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 14px 22px;
+        }
+
+        nav a {
+            color: var(--ciruela);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        nav a:hover, nav a:focus {
+            color: #765D8D;
+            text-decoration: underline;
+        }
+
+        main {
+            max-width: 920px;
+            margin: 38px auto 56px;
+            padding: 0 22px;
+        }
+
+        .intro { margin-bottom: 26px; }
+
+        section {
+            margin: 22px 0;
+            padding: 25px 28px;
+            background: var(--blanco);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(48, 44, 54, 0.04);
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            color: var(--ciruela);
+            font-size: 1.35rem;
+        }
+
+        h3 {
+            margin: 18px 0 5px;
+            color: var(--ciruela);
+            font-size: 1.05rem;
+        }
+
+        p { margin: 8px 0 13px; }
+
+        ul, ol { padding-left: 24px; }
+        li { margin: 6px 0; }
+
+        a { color: #66517C; }
+        a:hover, a:focus { color: var(--ciruela); }
+
+        .practice-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .practice {
+            padding: 14px 16px;
+            background: #FAF8FA;
+            border: 1px solid var(--borde);
+            border-radius: 9px;
+        }
+
+        .practice strong {
+            display: block;
+            color: var(--ciruela);
+            margin-bottom: 3px;
+        }
+
+        .note {
+            padding: 15px 18px;
+            background: #F8F5F8;
+            border-left: 4px solid var(--rosa);
+            border-radius: 6px;
+        }
+
+        footer {
+            padding: 22px;
+            color: #665F6C;
+            text-align: center;
+            font-size: 0.92rem;
+        }
+
+        @media (max-width: 600px) {
+            header { padding: 38px 18px 34px; }
+            main { margin-top: 25px; padding: 0 15px; }
+            section { padding: 21px 19px; }
+            nav .wrap { gap: 8px 18px; padding: 13px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<header id="inicio">
+    <h1>Presentación y guía de uso</h1>
+    <p>Guía docente para TALF-ALF</p>
+</header>
+
+<nav>
+    <div class="wrap">
+        <a href="index.html">← Inicio</a>
+        <a href="#organizacion">Organización</a>
+        <a href="#recorrido">Recorrido</a>
+        <a href="#uso">Cómo utilizar los materiales</a>
+    </div>
+</nav>
+
+<main>
+    <div class="intro">
+        <p>Este campus reúne los materiales de prácticas de la asignatura TALF-ALF. Su finalidad es facilitar el acceso a las instrucciones, ejemplos, actividades y documentos de apoyo que acompañan el trabajo práctico de la asignatura.</p>
+        <p>Las páginas web permiten consultar los contenidos desde el campus, mientras que los documentos descargables conservan los materiales originales cuando están disponibles.</p>
+    </div>
+
+    <section id="organizacion">
+        <h2>Organización del campus</h2>
+        <p>El campus contiene siete prácticas organizadas siguiendo el recorrido de los contenidos de la asignatura. Cada práctica dispone de su propia página, donde se presentan las instrucciones y los materiales correspondientes.</p>
+        <p>Además, se incluye una sección de <a href="materiales/bibliografia.html">Bibliografía y materiales complementarios</a>, con referencias bibliográficas y enlaces a documentación técnica de consulta.</p>
+    </section>
+
+    <section id="recorrido">
+        <h2>Recorrido por las prácticas</h2>
+        <div class="practice-list">
+            <div class="practice">
+                <strong>Práctica 1. Primeros pasos con Flex</strong>
+                Introducción a Flex y construcción de un primer analizador léxico.
+            </div>
+            <div class="practice">
+                <strong>Práctica 2. Ampliando nuestro analizador léxico con Flex</strong>
+                Ampliación del analizador léxico y tratamiento de distintos tipos de tokens.
+            </div>
+            <div class="practice">
+                <strong>Práctica 3. Material complementario</strong>
+                Ejercicio con el lenguaje ficticio Luma para practicar individualmente y consolidar el trabajo con Flex.
+            </div>
+            <div class="practice">
+                <strong>Práctica 4. Análisis sintáctico y LR(k)</strong>
+                Introducción al análisis sintáctico, las gramáticas y el funcionamiento general del análisis LR(k).
+            </div>
+            <div class="practice">
+                <strong>Práctica 5. Profundización en el análisis LR(k)</strong>
+                Trabajo con la pila, las tablas, las acciones del análisis y los conflictos.
+            </div>
+            <div class="practice">
+                <strong>Práctica 6. Primeros pasos con Bison</strong>
+                Construcción de un analizador sintáctico con Bison, inicialmente sin integrarlo con Flex.
+            </div>
+            <div class="practice">
+                <strong>Práctica 7. Integración de Flex y Bison</strong>
+                Integración del analizador léxico y el analizador sintáctico para construir una calculadora.
+            </div>
+        </div>
+    </section>
+
+    <section id="uso">
+        <h2>Cómo utilizar los materiales</h2>
+
+        <h3>Durante las sesiones presenciales</h3>
+        <p>Las prácticas están planteadas para trabajar con ellas durante las sesiones presenciales, previstas para una duración de dos horas. La explicación de los contenidos, los ejemplos y la realización de las actividades se combinan a lo largo de la sesión, de acuerdo con las características de cada práctica.</p>
+
+        <h3>Antes de empezar</h3>
+        <ul>
+            <li>Lee el comienzo de la práctica para identificar su objetivo y el trabajo que se propone.</li>
+            <li>Comprueba las indicaciones sobre el entorno y las herramientas necesarias.</li>
+            <li>Ten disponible el material descargable cuando la práctica incluya documentos de apoyo.</li>
+        </ul>
+
+        <h3>Mientras realizas la práctica</h3>
+        <ul>
+            <li>Sigue las instrucciones y construye los ficheros de forma progresiva.</li>
+            <li>Ejecuta los comandos indicados y comprueba los resultados de cada paso.</li>
+            <li>Prueba las entradas propuestas y observa cómo responde el analizador.</li>
+            <li>Realiza las actividades y cuestiones de reflexión incluidas en la práctica.</li>
+        </ul>
+
+        <h3>Al terminar la sesión</h3>
+        <p>Si no has podido completar todas las actividades durante la sesión, puedes continuar el trabajo individualmente utilizando las instrucciones y los materiales disponibles en el campus.</p>
+
+        <div class="note">
+            <strong>Material complementario de la Práctica 3.</strong>
+            La actividad con el lenguaje ficticio Luma está planteada como material de apoyo para el trabajo individual, de modo que puedas practicar a tu ritmo y consolidar los contenidos de Flex.
+        </div>
+    </section>
+
+    <section>
+        <h2>Recomendaciones</h2>
+        <ul>
+            <li>Consulta la página de cada práctica como guía de trabajo y sigue su secuencia.</li>
+            <li>Presta atención a los ejemplos y comprueba por ti mismo los resultados.</li>
+            <li>Conserva los ficheros que vayas creando para poder retomarlos en las prácticas siguientes.</li>
+            <li>Utiliza la bibliografía y los manuales oficiales como recursos de consulta y ampliación.</li>
+        </ul>
+    </section>
+</main>
+
+<footer>
+    Guía docente · TALF-ALF
+</footer>
+
+</body>
+</html>
